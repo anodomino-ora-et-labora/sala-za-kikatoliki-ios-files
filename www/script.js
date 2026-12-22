@@ -2611,9 +2611,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   // An iPhone lays the keyboard over the page, so lift the name screen by its height
   if (IS_IOS && window.visualViewport) visualViewport.addEventListener("resize", () => {
     const keys = Math.max(0, innerHeight - visualViewport.height);
-    document.getElementById("setupModal").style.bottom = keys + "px";
+    const setup = document.getElementById("setupModal");
+    setup.style.paddingBottom = keys ? keys + 16 + "px" : "";
+    setup.style.scrollPaddingBottom = keys + "px";
     showSave();
   });
+  const setupLang = document.getElementById("languageSelectSetup");
+  setupLang.addEventListener("change", () => { nameInput.placeholder = nameInput.dataset[setupLang.value]; });
   nameInput.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); nameInput.blur(); saveName.click(); } });
 
   document.getElementById('saveUserDetailsBtn').addEventListener('click', async () => {

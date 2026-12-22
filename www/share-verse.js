@@ -18,9 +18,9 @@
     });
   }
 
-  // From a CSS url(...); null when there is none
+  // From a CSS url(...); null when there is none. An iPhone writes it as url(kanga\/easter\.svg)
   function loadImageOf(css) {
-    const url = (css.match(/url\(["']?([^"')]+)/) || [])[1];
+    const url = (css.replace(/\\/g, "").match(/url\(["']?([^"')]+)/) || [])[1];
     return url ? loadImage(url) : null;
   }
 

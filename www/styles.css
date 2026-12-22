@@ -288,13 +288,14 @@ body.Christmas-light #lit-feast, body.Christmas-dark #lit-feast { color: #ffe45c
 
 /* ---------- 12 First launch ---------- */
 .setupmodal { background: var(--bg); overflow-y: auto; }
+.setupmodal::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: var(--safe-top); background: var(--bg); z-index: 1; }
 #saveUserDetailsBtn { scroll-margin-bottom: 12px; }
 .setupmodal-content { margin: auto; padding: 0; border-radius: 0; overflow: visible; max-height: none; }
 .setupmodal-content h2 { margin-bottom: 1rem; background: var(--cloth) border-box; color: var(--on-cloth); border: 32px solid transparent; border-image: var(--kanga) 32 / 32px round; padding: 1.25rem 0.25rem; text-align: center; font-size: 1.5rem; }
 .setupmodal-content p { color: var(--muted); }
 .setupmodal-content > label { display: block; margin: 1rem 0 0.35rem; font-weight: 700; }
 #userNameInput { width: 100%; height: 48px; padding: 0 1rem; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); }
-#userNameInput::placeholder { color: var(--muted); opacity: 1; }
+#userNameInput::placeholder { color: var(--muted); opacity: 0.55; }
 #saveUserDetailsBtn { margin-bottom: 0.75rem; }
 
 /* Contact details are for new users only (see script.js, 7.3) */
