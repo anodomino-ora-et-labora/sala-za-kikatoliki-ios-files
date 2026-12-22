@@ -1,0 +1,62 @@
+name: Build the iPhone app
+
+# Builds the iPhone app on a Mac that GitHub lends us. Mac minutes count ten times,
+# so it runs only when the app itself changes, or when you press "Run workflow".
+on:
+  workflow_dispatch:
+    inputs:
+      pictures:
+        description: Also take pictures on a simulated iPhone (slower)
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ["www/**", "ios/**", "package.json", "package-lock.json", "capacitor.config.json", "scripts/**", ".github/workflows/ios.yml"]
+
+concurrency:
+  group: ios
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Use the newest Xcode 26, which Apple asks for in the App Store
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -iv beta | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+      - run: npm ci
+      - run: npx cap sync ios
+
+      - name: Build for iPhone, without a signature
+        run: |
+          xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/phone \
+            CODE_SIGNING_ALLOWED=NO -quiet build
+          mkdir -p out/Payload
+          cp -R build/phone/Build/Products/Release-iphoneos/App.app out/Payload/
+          (cd out && zip -qry SalaZaKikatoliki-unsigned.ipa Payload && rm -rf Payload && ls -la)
+
+      - name: Open it on a simulated iPhone and take pictures
+        if: inputs.pictures || github.run_number == 1
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim \
+            CODE_SIGNING_ALLOWED=NO -quiet build
+          bash scripts/iphone-pictures.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-app
+          path: out
+          retention-days: 14

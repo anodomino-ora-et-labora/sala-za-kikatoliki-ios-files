@@ -1,0 +1,35 @@
+# Sala za Kikatoliki – iPhone
+
+The iPhone version of the app. The app itself is the `www` folder, the same as in the
+Android project. GitHub builds it on a Mac, so you do not need Xcode.
+
+## Make a new IPA
+
+1. Copy the new `www` folder from the Android project over the `www` folder here.
+   (On github.com: open `www`, **Add file → Upload files**, drag the changed files in, **Commit changes**.)
+2. That is all: the build starts by itself. Open the **Actions** tab to watch it.
+3. When it has a green tick, open it, go down to **Artifacts** and download **iphone-app**.
+   Unzip it: inside is `SalaZaKikatoliki-unsigned.ipa`.
+
+To build without changing anything: **Actions → Build the iPhone app → Run workflow**.
+Tick *pictures* to also get pictures of the app on a simulated iPhone.
+
+Mac minutes count ten times against the free monthly minutes of a private repository,
+so upload all the changed files together, in one commit.
+
+## Put it on an iPhone
+
+The IPA is not signed. For testing, install it with Sideloadly and an Apple ID (it works for 7 days).
+For TestFlight and the App Store you need an Apple Developer account; then this build can also sign
+the app and send it to Apple.
+
+## New version number
+
+In `ios/App/App.xcodeproj/project.pbxproj` change `MARKETING_VERSION` (for example 5.1) and
+`CURRENT_PROJECT_VERSION` (one higher each time). Both appear twice.
+
+## What is different from Android
+
+- `ios/App/App/VerseImagePlugin.swift` shares and saves the verse picture.
+- `IS_IOS` in `www/script.js`: 10 days of reminders instead of 14, because an iPhone keeps
+  at most 64 waiting, and the name screen is lifted above the keyboard.
