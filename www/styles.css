@@ -287,10 +287,11 @@ body.Christmas-light #lit-feast, body.Christmas-dark #lit-feast { color: #ffe45c
 #welcomeModal.closing { opacity: 0; transition: opacity 0.4s; }
 
 /* ---------- 12 First launch ---------- */
-.setupmodal { background: var(--bg); overflow-y: auto; }
+.setupmodal { background: var(--bg); overflow-y: auto; transition: opacity 0.25s ease-out; }
+.setupmodal.closing { opacity: 0; pointer-events: none; }
 .setupmodal::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: var(--safe-top); background: var(--bg); z-index: 1; }
 #saveUserDetailsBtn { scroll-margin-bottom: 12px; }
-.setupmodal-content { margin: auto; padding: 0; border-radius: 0; overflow: visible; max-height: none; }
+.setupmodal-content { margin: auto; padding: 0; border-radius: 0; overflow: visible; max-height: none; transition: transform 0.25s cubic-bezier(0.38, 0.7, 0.125, 1); }   /* the curve of the iPhone keyboard */
 .setupmodal-content h2 { margin-bottom: 1rem; background: var(--cloth) border-box; color: var(--on-cloth); border: 32px solid transparent; border-image: var(--kanga) 32 / 32px round; padding: 1.25rem 0.25rem; text-align: center; font-size: 1.5rem; }
 .setupmodal-content p { color: var(--muted); }
 .setupmodal-content > label { display: block; margin: 1rem 0 0.35rem; font-weight: 700; }

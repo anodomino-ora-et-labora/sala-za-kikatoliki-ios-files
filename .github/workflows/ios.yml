@@ -14,7 +14,7 @@ on:
     paths: ["www/**", "ios/**", "package.json", "package-lock.json", "capacitor.config.json", "scripts/**", ".github/workflows/ios.yml"]
 
 concurrency:
-  group: ios
+  group: ios-test
   cancel-in-progress: true
 
 permissions:
@@ -36,18 +36,9 @@ jobs:
       - run: npm ci
       - run: npx cap sync ios
 
-      - name: Build for iPhone, without a signature
-        run: |
-          xcodebuild -version
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
-            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/phone \
-            CODE_SIGNING_ALLOWED=NO -quiet build
-          mkdir -p out/Payload
-          cp -R build/phone/Build/Products/Release-iphoneos/App.app out/Payload/
-          (cd out && zip -qry SalaZaKikatoliki-unsigned.ipa Payload && rm -rf Payload && ls -la)
-
+      - run: mkdir -p out
       - name: Open it on a simulated iPhone and take pictures
-        if: inputs.pictures || github.run_number == 1
+        if: true
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim \

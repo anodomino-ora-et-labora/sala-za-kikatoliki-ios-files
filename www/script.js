@@ -1543,6 +1543,12 @@ function showScene() {
 
 const IS_IOS = !!(window.Capacitor && Capacitor.getPlatform && Capacitor.getPlatform() === "ios");
 
+// Stops an iPhone from pushing the whole page up when the keyboard opens
+function holdPage(on) {
+  const handlers = IS_IOS && window.webkit && webkit.messageHandlers;
+  if (handlers && handlers.holdPage) handlers.holdPage.postMessage(on);
+}
+
 // The clock and battery are drawn over the header, so they follow its colour
 function matchSystemBars() {
   const bars = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SystemBars;
@@ -2584,6 +2590,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   if (!userName || !language) {
     if (setupModal) setupModal.style.display = "flex";
+    holdPage(true);
     matchSystemBars();
   } else {
     const langSelect = document.getElementById("languageSelect");
@@ -2607,15 +2614,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   // While the name is typed, keep the Save button above the keyboard; Enter saves too
   const nameInput = document.getElementById("userNameInput"), saveName = document.getElementById("saveUserDetailsBtn");
   const showSave = () => { if (document.activeElement === nameInput) saveName.scrollIntoView({ block: "end" }); };
-  window.addEventListener("resize", showSave);
-  // An iPhone lays the keyboard over the page, so lift the name screen by its height
-  if (IS_IOS && window.visualViewport) visualViewport.addEventListener("resize", () => {
-    const keys = Math.max(0, innerHeight - visualViewport.height);
-    const setup = document.getElementById("setupModal");
-    setup.style.paddingBottom = keys ? keys + 16 + "px" : "";
-    setup.style.scrollPaddingBottom = keys + "px";
-    showSave();
-  });
+  if (!IS_IOS) window.addEventListener("resize", showSave);
+  // An iPhone lays the keyboard over the page. MainViewController.swift calls this as the
+  // keyboard starts to move, so the name screen glides just above it, in the same time.
+  window.keyboardMoves = (height, ms) => {
+    const panel = setupModal.querySelector(".setupmodal-content");
+    const bottom = panel.offsetTop + panel.offsetHeight - setupModal.scrollTop;
+    const lift = height ? Math.max(0, bottom + 16 - (innerHeight - height)) : 0;
+    panel.style.transitionDuration = (ms || 250) + "ms";
+    panel.style.transform = lift ? `translateY(${-lift}px)` : "";
+  };
   const setupLang = document.getElementById("languageSelectSetup");
   setupLang.addEventListener("change", () => { nameInput.placeholder = nameInput.dataset[setupLang.value]; });
   nameInput.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); nameInput.blur(); saveName.click(); } });
@@ -2643,8 +2651,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       language = selectedLanguage;
       updateLanguage(language);
       updateGreeting(name, language);
-      setupModal.style.display = "none";
-      matchSystemBars();
+      nameInput.blur();
+      setupModal.classList.add("closing");   // fades away, see styles.css
+      setTimeout(() => {
+        setupModal.style.display = "none";
+        holdPage(false);
+        matchSystemBars();
+      }, 250);
       updateLiturgicalDisplay();
 
       // === SCHEDULE NOTIFICATIONS AFTER USER SETUP ===

@@ -14,8 +14,9 @@ page() {  # name, script to run in the app
 }
 page 1-welcome "0" 20
 page 2-typing "document.getElementById('userNameInput').focus()"
-page 3-home "localStorage.userName='Maria';localStorage.language='sw';localStorage.releaseNotesVersion5_0Seen='true';location.reload()" 16
-page 4-story "openFeast(LIT_FIXED_DATA['6-3'].name_sw,LIT_FIXED_DATA['6-3'].info_sw,'6-3')"
-page 5-way "document.querySelector('.main-nav [data-category-id=\"Special prayers\"]').click();document.querySelector('[data-en=\"Way of the Cross\"]').parentElement.click();setTimeout(()=>{const e=document.querySelectorAll('.prayer.open .part')[4];scrollBy(0,e.getBoundingClientRect().top-260)},800)"
-page 6-share "void 0;const w=console.warn;console.warn=(...a)=>{w(...a);const d=document.createElement('div');d.style.cssText='position:fixed;top:60px;z-index:999;background:#fff;color:#000';d.textContent=a.join(' ');document.getElementById('shareDialog').append(d)};document.getElementById('shareVerse').click()"
-xcrun simctl spawn "$ID" launchctl list | grep $APP
+xcrun simctl terminate "$ID" $APP || true
+xcrun simctl launch "$ID" $APP -openPage "const L=document.createElement('div');L.style.cssText='position:fixed;top:70px;left:4px;z-index:999;font:11px monospace;color:red';document.body.append(L);const k=window.keyboardMoves;window.keyboardMoves=(h,m)=>{L.textContent+='kb '+h+' '+m+' ';k(h,m)};const n=document.getElementById('userNameInput');setTimeout(()=>{L.textContent+='vv '+innerHeight+' '+visualViewport.height+' '+visualViewport.offsetTop+' '},2500);n.focus();setTimeout(()=>n.blur(),4000);setTimeout(()=>n.focus(),7000);setTimeout(()=>{n.value='Test';document.getElementById('saveUserDetailsBtn').click()},10000)" > /dev/null
+sleep 4
+xcrun simctl io "$ID" recordVideo --codec h264 --force out/keyboard.mov & V=$!
+sleep 17
+kill -INT $V; wait $V || true
