@@ -18,13 +18,19 @@ final class TapTests: XCTestCase {
     }
     func testUpdate() {
         continueAfterFailure = true
-        // Somebody who closed the 5.0 notice and had already opened the guide
-        open("localStorage.userName='Anna';localStorage.language='sw';localStorage.releaseNotesVersion5_0Seen='true';localStorage.guideSeen='true';location.reload()"); sleep(12); allow(); sleep(1); shot("1-notice")
+        // The user's phone: first set up without a name (installType new), 5.1 closed, guide seen
+        app.launchArguments = []; app.launch(); sleep(7)
+        open("localStorage.userName='Anna';localStorage.language='sw';localStorage.releaseNotesVersion5_1Seen='true';localStorage.newDesignGuideSeen='true';location.reload()"); sleep(12); allow(); sleep(1); shot("1-notice")
         press("Sawa"); print("RESULT guide after notice \(web.buttons["Ruka"].waitForExistence(timeout: 5))"); sleep(6); shot("2-guide")
         for n in 2...4 { press("Endelea"); sleep(1); shot("2-guide\(n)") }
         press("Sawa"); sleep(1); shot("3-home")
         app.terminate(); app.launchArguments = []; app.launch(); sleep(6); shot("4-again")
         print("RESULT quiet on second start \(!web.buttons["Ruka"].exists && !web.buttons["Sawa"].exists)")
+        open("localStorage.clear();location.reload()"); sleep(10)
+        web.textFields.firstMatch.tap(); web.textFields.firstMatch.typeText("Anna"); press("Save"); sleep(1); press("Endelea"); allow()
+        print("RESULT new user guide \(web.buttons["Ruka"].waitForExistence(timeout: 15))")
+        for _ in 2...4 { press("Endelea"); sleep(1) }
+        shot("6-new-user-guide4"); press("Sawa"); sleep(1)
         for tab in ["Muhimu", "Rozari"] { press(tab); sleep(1); shot("5-\(tab)") }
     }
 }

@@ -28,7 +28,7 @@
   };
   const icon = selector => document.querySelector(selector).cloneNode(true);
 
-  window.showGuide = function () {
+  window.showGuide = function (firstTime) {
     window.closeGuide();
     const sw = localStorage.getItem("language") !== "en", say = (a, b) => sw ? a : b;
     const box = make("div", "modal show"), card = make("div", "modal-content"), body = make("div", "guide-body");
@@ -60,7 +60,7 @@
         line.append(icon(row[0]), words);
         body.append(line);
       });
-      if (page.contact) {   // only new users see it, as in the notice
+      if (page.contact && firstTime) {   // only in the first setup, never for existing users
         const contact = document.querySelector(".release-notes-contact").cloneNode(true);
         contact.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
         contact.removeAttribute("aria-labelledby");
