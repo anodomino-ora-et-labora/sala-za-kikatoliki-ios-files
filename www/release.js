@@ -5,16 +5,24 @@ window.RELEASE = {
   "audience": "both",
   "notes": [
     {
-      "en": "New prayers added, including the Way of the Cross.",
-      "sw": "Sala mpya zimeongezwa, ikiwemo Njia ya Msalaba."
+      "en": "The app has a new look, with a design for every season and feast.",
+      "sw": "App ina muonekano mpya, wenye mapambo ya kila kipindi na sikukuu."
     },
     {
-      "en": "Basic Prayers are now easier to find.",
-      "sw": "Sala Muhimu sasa ni rahisi kupatikana."
+      "en": "The Mass readings have been checked and corrected for every day.",
+      "sw": "Masomo ya Misa yamehakikiwa na kurekebishwa kwa kila siku."
     },
     {
-      "en": "Novenas and daily readings are now available in English.",
-      "sw": "Novena na masomo ya siku sasa yanapatikana kwa Kiingereza."
+      "en": "A verse for every day. Press and hold it to share it as a picture.",
+      "sw": "Mstari wa kila siku. Bonyeza na ushikilie ili kuushiriki kama picha."
+    },
+    {
+      "en": "Tap a reminder and it opens its prayer, the readings or the saint.",
+      "sw": "Gusa kikumbusho nacho kitafungua sala yake, masomo au mtakatifu wa siku."
+    },
+    {
+      "en": "New prayers, including the Way of the Cross, and stories of the saints.",
+      "sw": "Sala mpya, ikiwemo Njia ya Msalaba, na historia za watakatifu."
     }
   ]
 };

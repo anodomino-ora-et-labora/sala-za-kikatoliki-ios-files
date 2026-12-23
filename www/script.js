@@ -195,7 +195,7 @@ class LiturgicalEngine {
     if (!greaterFeast && dt === anchors.maryMotherChurch.getTime()) return {
       name_en: "Mary, Mother of the Church", name_sw: "Bikira Maria, Mama wa Kanisa", color: "White", season: "easter",
       info_en: "Celebrates Mary as Mother of the Church, interceding for all believers on their spiritual journey. Observed on Monday after Pentecost.",
-      info_sw: "Inadhimisha Maria kama Mama wa Kanisa, akiwaombea waamini wote katika safari yao ya kiroho. Inasherehekewa Jumatatu baada ya Pentekoste."
+      info_sw: "Inaadhimisha Maria kama Mama wa Kanisa, akiwaombea waamini wote katika safari yao ya kiroho. Inasherehekewa Jumatatu baada ya Pentekoste."
     };
     if (!greaterFeast && dt === anchors.immaculateHeart.getTime()) return {
       name_en: "Immaculate Heart of Mary", name_sw: "Moyo Safi wa Bikira Maria", color: "White", season: "easter",
@@ -406,7 +406,7 @@ const LIT_FIXED_DATA = {
     name_sw: "Sherehe ya Bikira Maria Mama wa Mungu",
     rank: 80, color: "White", season: "Christmas",
     info_en: "The Octave of Christmas honors Mary as 'Theotokos' (God-bearer). This dogma, affirmed at the Council of Ephesus (431 AD), reminds us that Jesus was fully God and fully man, and Mary is truly the Mother of God.",
-    info_sw: "Siku ya nane ya Noeli tunadhimisha umama wa Mungu wa Bikira Maria (Theotokos). Dogma hii ya Mtaguso wa Efeso (431 BK) inathibitisha kuwa Yesu ni Mungu kweli na mtu kweli, hivyo Maria ni Mama wa Mungu."
+    info_sw: "Siku ya nane ya Noeli tunaadhimisha umama wa Mungu wa Bikira Maria (Theotokos). Dogma hii ya Mtaguso wa Efeso (431 BK) inathibitisha kuwa Yesu ni Mungu kweli na mtu kweli, hivyo Maria ni Mama wa Mungu."
   },
   "1-2": {
     name_en: "Sts. Basil and Gregory Nazianzen",
@@ -1172,14 +1172,14 @@ const LIT_FIXED_DATA = {
   },
   "11-13": {
     name_en: "St. Frances Xavier Cabrini",
-    name_sw: "Kumbukukumbu ya Mt. Fransisco Xavier Cabrini, Bikira,",
+    name_sw: "Kumbukumbu ya Mt. Fransisco Xavier Cabrini, Bikira,",
     rank: 40, color: "White", season: "ordinary",
     info_en: "Italian American nun who founded the Missionary Sisters of the Sacred Heart.",
-    info_sw: "Sista aliyeanzisha Wasista Wamissionari wa Moyo wa Kristo."
+    info_sw: "Sista aliyeanzisha Wasista Wamisionari wa Moyo wa Kristo."
   },
   "11-21": {
     name_en: "Presentation of the B.V. Mary",
-    name_sw: "Kumbukumbo ya Kutolewa kwa Bikira Maria",
+    name_sw: "Kumbukumbu ya Kutolewa kwa Bikira Maria",
     rank: 40, color: "White", season: "ordinary",
     info_en: "Commemorates the dedication of Mary to God from her childhood.",
     info_sw: "Inakumbuka kutolewa kwa Maria kwa Mungu tangu utoto wake."
@@ -1350,7 +1350,7 @@ function syncAppSelect(select) {
   if (!button || !menu) return;
 
   const selectedOption = select.options[select.selectedIndex];
-  button.querySelector(".app-select-value").textContent = selectedOption?.textContent.trim() || "";
+  button.querySelector(".app-select-value").textContent = selectedOption ? selectedOption.textContent.trim() : "";
   const label = document.querySelector(`label[for="${button.id}"]`);
   if (label) button.setAttribute("aria-label", label.textContent.trim());
 
@@ -1358,7 +1358,7 @@ function syncAppSelect(select) {
     const selected = option.dataset.value === select.value;
     const sourceOption = Array.from(select.options).find(item => item.value === option.dataset.value);
     option.setAttribute("aria-selected", String(selected));
-    option.querySelector(".app-select-option-label").textContent = sourceOption?.textContent.trim() || "";
+    option.querySelector(".app-select-option-label").textContent = sourceOption ? sourceOption.textContent.trim() : "";
     option.querySelector(".app-select-check").textContent = selected ? "✓" : "";
   });
 }
@@ -1385,7 +1385,7 @@ function initializeAppSelects() {
     button.setAttribute("aria-haspopup", "listbox");
     button.setAttribute("aria-expanded", "false");
     button.setAttribute("aria-controls", `${select.id}DropdownMenu`);
-    button.setAttribute("aria-label", select.labels?.[0]?.textContent.trim() || select.id);
+    button.setAttribute("aria-label", select.labels && select.labels[0] ? select.labels[0].textContent.trim() : select.id);
     button.innerHTML = '<span class="app-select-value"></span><span class="app-select-chevron" aria-hidden="true"></span>';
 
     const menu = document.createElement("div");
@@ -1453,7 +1453,7 @@ function initializeAppSelects() {
           ? `${Math.max(120, Math.min(window.innerHeight * 0.45, spaceBelow - 12))}px`
           : "";
         const selected = menu.querySelector("[aria-selected='true']") || menu.querySelector(".app-select-option");
-        selected?.focus();
+        if (selected) selected.focus();
       }
     });
 
@@ -1463,7 +1463,7 @@ function initializeAppSelects() {
       if (menu.hidden) button.click();
       if (event.key === "ArrowUp") {
         const options = menu.querySelectorAll(".app-select-option");
-        options[options.length - 1]?.focus();
+        if (options.length) options[options.length - 1].focus();
       }
     });
 
@@ -1690,7 +1690,8 @@ function showCategory(categoryId) {
     if (targetSection.classList.contains('sub-section')) {
       targetSection.closest('.section').classList.add('active');
       const parentCategory = targetSection.closest('.section').id;
-      document.querySelector(`.category[data-category-id="${parentCategory}"]`)?.classList.add('active');
+      const parentButton = document.querySelector(`.category[data-category-id="${parentCategory}"]`);
+      if (parentButton) parentButton.classList.add('active');
     }
   }
 }
@@ -1702,7 +1703,8 @@ function togglePrayer(button) {
   const content = button.nextElementSibling;
   content.classList.toggle('active');
   const isOpen = content.classList.contains('active');
-  button.closest('.prayer')?.classList.toggle('open', isOpen);
+  const card = button.closest('.prayer');
+  if (card) card.classList.toggle('open', isOpen);
   // Opening moves the tile to its own row, and closing a long prayer from its
   // pinned title removes the text above: keep the title in view both times
   button.scrollIntoView({ block: 'nearest' });
@@ -1877,7 +1879,8 @@ function renderMysteries(set) {
   const lang = localStorage.getItem('language') || 'en';
   const mysteries = rosarySets[set][lang];
   const container = document.getElementById('dynamicMysteries');
-  const setName = document.querySelector(`.mystery-set-selector button[data-set='${set}']`)?.dataset[lang] || set;
+  const setButton = document.querySelector(`.mystery-set-selector button[data-set='${set}']`);
+  const setName = setButton ? setButton.dataset[lang] : set;
 
   let html = `<h3>${lang === 'sw' ? 'Matendo ya Rozari (' + setName + ')' : 'Rosary Mysteries (' + setName + ' Mysteries)'}</h3>`;
   html += '<ol class="mysteries-list">';
@@ -2098,6 +2101,13 @@ function prayerNotificationPayload(slot, date, title, body) {
 // so reminders armed by an earlier version of the app work too.
 const REMINDER_PRAYERS = { 1: "Morning Prayer", 2: "The Angelus Prayer.", 4: "The Angelus Prayer.", 5: "Evening Prayer" };
 
+// From Easter Sunday to Pentecost the Church prays the Queen of Heaven instead of the Angelus
+function isEasterTime(date) {
+  const anchors = new LiturgicalEngine().getAnchors(date.getFullYear());
+  const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  return day >= anchors.easter && day <= anchors.pentecost;
+}
+
 function openReminder(id) {
   if (!isPrayerNotificationId(id) || id === PRAYER_SUMMARY_ID) return;
   if (document.getElementById("setupModal").style.display === "flex") return;   // no name yet
@@ -2116,7 +2126,9 @@ function openReminder(id) {
     showCategory("home");
     openFeastOf(prayerTriggerFromId(id));
   } else if (REMINDER_PRAYERS[slot]) {
-    const title = document.querySelector(`[id="Basic Prayers"] .prayer-button [data-en="${REMINDER_PRAYERS[slot]}"]`);
+    let name = REMINDER_PRAYERS[slot];
+    if (name === "The Angelus Prayer." && isEasterTime(prayerTriggerFromId(id))) name = "Queen of Heaven.";
+    const title = document.querySelector(`[id="Basic Prayers"] .prayer-button [data-en="${name}"]`);
     const button = title.closest(".prayer-button");
     showCategory("Basic Prayers");
     // Prayers left open from before are closed, so this one stands alone
@@ -2124,8 +2136,16 @@ function openReminder(id) {
       if (content.previousElementSibling !== button) togglePrayer(content.previousElementSibling);
     });
     if (!button.nextElementSibling.classList.contains("active")) togglePrayer(button);
-    button.scrollIntoView({ block: "start" });
+    showAtTop(button.closest(".prayer"));
   }
+}
+
+// Scrolls something to just below the header. Old web engines ignore scroll-padding, so the
+// place is corrected afterwards.
+function showAtTop(element) {
+  element.scrollIntoView({ block: "start" });
+  const gap = element.getBoundingClientRect().top - document.querySelector("header").getBoundingClientRect().bottom;
+  if (gap < 0) window.scrollBy(0, gap - 12);
 }
 
 // The feast or saint of any day, as when its name on the kanga is tapped
@@ -2177,27 +2197,43 @@ async function ensureExactAlarmPermission(force) {
     return false;
   }
 }
-function getPrayerNotificationContent(language) {
+function getPrayerNotificationContent(language, date) {
+  const easter = isEasterTime(date);
+  const angelus = language === "sw" ? (easter ? "Malkia wa Mbingu" : "Malaika wa Bwana")
+    : easter ? "the Queen of Heaven" : "the Angelus";
 
   const content = {
     en: [
-      { title: "Morning Prayer 🌅", body: "6:00 AM - Time for Angelus." },
-      { title: "Midday Prayer ☀️", body: "12:00 PM - Time for Angelus." },
+      { title: "Morning Prayer 🌅", body: "6:00 AM - Time for Morning Prayer." },
+      { title: `${easter ? "Queen of Heaven" : "Angelus"} (Noon) ☀️`, body: `12:00 PM - Time for ${angelus}.` },
       { title: "Daily Mass Readings 📖", body: "7:00 AM - Read today's Mass readings." },
-      { title: "Evening Prayer 🌆", body: "6:00 PM - Time for Angelus." },
-      { title: "Night Prayer 🌙", body: "9:00 PM - Pray Compline before rest." }
+      { title: `${easter ? "Queen of Heaven" : "Angelus"} (Evening) 🌆`, body: `6:00 PM - Time for ${angelus}.` },
+      { title: "Evening Prayer 🌙", body: "9:00 PM - Evening Prayer before you sleep." }
     ],
     sw: [
-      { title: "Sala ya Asubuhi 🌅", body: "Saa 12:00 Asubuhi - Ni wakati wa kusali Malaika wa Bwana." },
-      { title: "Sala ya Mchana ☀️", body: "Saa 6:00 Mchana - Ni wakati wa kusali Malaika wa Bwana." },
+      { title: "Sala ya Asubuhi 🌅", body: "Saa 12:00 Asubuhi - Ni wakati wa Sala ya Asubuhi." },
+      { title: `${angelus} (Mchana) ☀️`, body: `Saa 6:00 Mchana - Ni wakati wa kusali ${angelus}.` },
       { title: "Masomo ya Misa ya Kila Siku 📖", body: "Saa 1:00 Asubuhi - Soma masomo ya Misa ya leo." },
-      { title: "Sala ya Jioni 🌆", body: "Saa 12:00 Jioni - Ni wakati wa kusali Malaika wa Bwana." },
-      { title: "Sala ya Usiku 🌙", body: "Saa 3:00 Usiku - Sali ya Mwisho kabla ya kulala." }
+      { title: `${angelus} (Jioni) 🌆`, body: `Saa 12:00 Jioni - Ni wakati wa kusali ${angelus}.` },
+      { title: "Sala ya Jioni 🌙", body: "Saa 3:00 Usiku - Ni wakati wa Sala ya Jioni kabla ya kulala." }
     ]
   };
 
   return content[language] || content.en;
 }
+// The 8:00 reminder: only on a day with a saint or a feast, never for a plain Sunday or weekday
+function saintReminder(date, language) {
+  const engine = new LiturgicalEngine(), fixed = LIT_FIXED_DATA[engine.getFixedFeastKey(date)];
+  const day = engine.getPrecedence(date, engine.getAnchors(date.getFullYear()), fixed);
+  if (day !== fixed && day.rank) return null;   // the days of a season carry a rank, the moving feasts do not
+  const sw = language !== "en";
+  const saint = day === fixed && /\b(Sts?|Bl)\.|Mary|Our Lady|All Saints|Innocents/.test(day.name_en);
+  const quiet = (day !== fixed && day.season === "lent") || day.name_en === "All Souls Day";   // no feast: Good Friday, All Souls
+  const title = saint ? ["Mtakatifu wa Leo", "Saint of the Day"]
+    : quiet ? ["Adhimisho la Leo", "Today in the Church"] : ["Sikukuu ya Leo", "Feast of the Day"];
+  return { title: title[sw ? 0 : 1] + " 🕊️", body: sw ? day.name_sw : day.name_en };
+}
+
 async function scheduleDailyPrayerNotifications(options) {
   const opts = options || {};
   const LocalNotifications = getLocalNotifications();
@@ -2209,7 +2245,6 @@ async function scheduleDailyPrayerNotifications(options) {
   try {
     const language = localStorage.getItem("language") || "sw";
     const engine = new LiturgicalEngine();
-    const prayers = getPrayerNotificationContent(language);
     const now = new Date();
     
     // Drop the ids used by earlier versions plus any of our own alarms that are
@@ -2226,11 +2261,10 @@ async function scheduleDailyPrayerNotifications(options) {
     //    TimedNotificationPublisher - the reason Doze used to hold them for hours.
     for (const slot of PRAYER_SLOTS) {
       if (!enabledSlots.has(slot.slot)) continue;
-      const content = prayers[slot.index];
-      if (!content) continue;
       for (let dayOffset = 0; dayOffset < PRAYER_DAYS_AHEAD; dayOffset++) {
         const when = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset, slot.hour, slot.minute, 0, 0);
         if (when <= now) continue; // never replay a reminder whose time already passed
+        const content = getPrayerNotificationContent(language, when)[slot.index];
         notificationsToSchedule.push(prayerNotificationPayload(slot.slot, when, content.title, content.body));
       }
     }
@@ -2241,15 +2275,8 @@ async function scheduleDailyPrayerNotifications(options) {
         for (let dayOffset = 0; dayOffset < PRAYER_DAYS_AHEAD; dayOffset++) {
           const when = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset, SAINT_HOUR, SAINT_MINUTE, 0, 0);
           if (when <= now) continue; // today's 8:00 AM has already passed
-          const anchors = engine.getAnchors(when.getFullYear());
-          const feast = engine.getPrecedence(when, anchors, LIT_FIXED_DATA[engine.getFixedFeastKey(when)]);
-          if (!feast) continue;
-          notificationsToSchedule.push(prayerNotificationPayload(
-            SAINT_SLOT,
-            when,
-            language === 'sw' ? "Mtakatifu wa Leo 🕊️" : "Saint of the Day 🕊️",
-            language === 'sw' ? feast.name_sw : feast.name_en
-          ));
+          const saint = saintReminder(when, language);
+          if (saint) notificationsToSchedule.push(prayerNotificationPayload(SAINT_SLOT, when, saint.title, saint.body));
         }
       } catch (err) {
         console.error("Liturgical calculation error:", err);
@@ -2330,7 +2357,8 @@ async function pruneStalePrayerNotifications(LocalNotifications) {
       // the native side serialises dates: an overdue alarm can only come back as a
       // late batch, and it is re-created by the schedule() call below when still wanted.
       const expected = prayerTriggerFromId(pending.id);
-      if (!expected || expected.getTime() <= now) stale.push({ id: pending.id });
+      const noSaint = expected && Math.floor(pending.id / PRAYER_ID_BASE) === SAINT_SLOT && !saintReminder(expected);
+      if (!expected || noSaint || expected.getTime() <= now) stale.push({ id: pending.id });
     }
     if (stale.length > 0) {
       await LocalNotifications.cancel({ notifications: stale });
@@ -2543,7 +2571,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // here and aborted the whole start-up handler ("Loading Calendar..." forever).
     try {
       Promise.resolve(LocalNotifications.addListener('localNotificationActionPerformed', (action) => {
-        const id = Number(action?.notification?.id);
+        const id = Number(action && action.notification && action.notification.id);
         // A tap can start the app, so wait until the pages are ready
         if (document.readyState === "complete") openReminder(id);
         else window.addEventListener("load", () => setTimeout(() => openReminder(id), 0), { once: true });
@@ -2629,9 +2657,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     releaseNotesModal.classList.add("show");
   };
 
-  document.getElementById("dismissReleaseNotesBtn")?.addEventListener("click", () => {
+  document.getElementById("dismissReleaseNotesBtn").addEventListener("click", () => {
     localStorage.setItem(releaseNotesSeenKey, "true");
-    releaseNotesModal?.classList.remove("show");
+    releaseNotesModal.classList.remove("show");
   });
 
   if (!userName || !language) {

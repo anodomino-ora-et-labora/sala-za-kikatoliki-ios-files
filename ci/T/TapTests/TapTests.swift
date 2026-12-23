@@ -12,10 +12,13 @@ final class TapTests: XCTestCase {
 
     func testTaps() {
         continueAfterFailure = true
-        open("localStorage.userName='Anna';localStorage.language='sw';localStorage.releaseNotesVersion5_0Seen='true';location.reload()")
-        sleep(12); allow()
-        for (mode, slot) in [("closed", 1), ("closed", 2), ("closed", 3), ("closed", 5), ("closed", 6),
-                             ("background", 3), ("background", 5), ("background", 6), ("open", 1)] {
+        open("document.getElementById('userNameInput').focus()"); sleep(9); shot("a-name")
+        open("localStorage.userName='Anna';localStorage.language='sw';location.reload()"); sleep(12); allow(); sleep(2); shot("b-news")
+        // A plain day's saint reminder, as the version before planned it
+        open("localStorage.releaseNotesVersion5_0Seen='true';Capacitor.Plugins.LocalNotifications.schedule({notifications:[{id:6e6+Date.UTC(2026,11,30)/864e5,title:'OLD PLAIN',body:'x',schedule:{at:new Date(2026,11,30,8)}}]})"); sleep(9)
+        let list = "Capacitor.Plugins.LocalNotifications.getPending().then(r=>{const n=r.notifications;const day=x=>new Date(x.id%1e6*864e5).toISOString().slice(5,10);const s=n.filter(x=>x.id>=6e6).sort((a,b)=>a.id-b.id).map(x=>day(x)+' '+x.title+' - '+x.body);const t=n.filter(x=>x.id<6e6&&day(x)=='12-24').map(x=>x.title+' - '+x.body);document.body.innerHTML='<pre style=\\"white-space:pre-wrap;padding:80px 12px;font-size:13px\\">'+['TOTAL '+n.length,...s,'','12-24:',...t].join('\\n')+'</pre>'})"
+        open(list); sleep(9); shot("c-planned")
+        for (mode, slot) in [("closed", 1), ("closed", 2), ("closed", 3), ("closed", 4), ("closed", 5), ("closed", 6), ("background", 3), ("background", 5), ("open", 1)] {
             let title = "TAP \(mode) \(slot)"
             let day = slot == 6 ? "Date.UTC(2026,11,25)" : "Date.now()"
             open("const L=Capacitor.Plugins.LocalNotifications;L.requestPermissions().then(()=>L.schedule({notifications:[{id:\(slot)*1e6+Math.floor(\(day)/864e5),title:'\(title)',body:'test',schedule:{at:new Date(Date.now()+7000)}}]}))")

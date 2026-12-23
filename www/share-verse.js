@@ -7,7 +7,7 @@
 
   const lang = () => localStorage.getItem("language") === "en" ? "en" : "sw";
   const say  = (sw, en) => lang() === "sw" ? sw : en;
-  const text = id => (document.getElementById(id)?.innerText || "").trim();
+  const text = id => { const el = document.getElementById(id); return el ? el.innerText.trim() : ""; };
 
   function loadImage(url) {
     return new Promise((resolve, reject) => {
@@ -26,8 +26,8 @@
 
   // "linear-gradient(135deg, #a 0%, #b)" from the theme, as a canvas gradient
   function cloth(ctx, css) {
-    const angle = (parseFloat(css.match(/(-?[\d.]+)deg/)?.[1]) || 180) * Math.PI / 180;
-    const stops = [...css.matchAll(/(#[0-9a-f]{3,8})\s*([\d.]+)?/gi)];
+    const angle = (parseFloat((css.match(/(-?[\d.]+)deg/) || [])[1]) || 180) * Math.PI / 180;
+    const stops = css.match(/#[0-9a-f]{3,8}(\s+[\d.]+)?/gi).map(stop => ["", ...stop.split(/\s+/)]);
     const x = Math.sin(angle), y = -Math.cos(angle);
     const half = (Math.abs(W * x) + Math.abs(H * y)) / 2;
     const g = ctx.createLinearGradient(W / 2 - x * half, H / 2 - y * half, W / 2 + x * half, H / 2 + y * half);
@@ -117,7 +117,7 @@
     const inside = W - 2 * EDGE - 90;
 
     // Name of the app, then the day
-    const app = document.querySelector("header h1")?.innerText.trim() || "Sala za Kikatoliki";
+    const app = document.querySelector("header h1").innerText.trim();
     let y = EDGE + 78;
     ctx.font = "700 34px Andika, sans-serif";
     ctx.fillText(app, W / 2, scene ? H - EDGE - 20 : floor - 20);
