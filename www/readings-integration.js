@@ -622,10 +622,10 @@
     } else if (dateChanged || !document.querySelector(".dr-reading-block")) {
       loading = drUpdate(drCurrentDate);
     }
-    section.scrollIntoView({ block: "start" });
+    showAtTop(section);   // in script.js
     const place = scrollY;
     await loading;   // the page is long enough only once the readings are in
-    if (Math.abs(scrollY - place) < 5) section.scrollIntoView({ block: "start" });
+    if (Math.abs(scrollY - place) < 5) showAtTop(section);
   }
 
   /* ── 15. INIT ─────────────────────────────────────────────────────── */
