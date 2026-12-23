@@ -342,3 +342,5 @@ body.Christmas-light #lit-feast, body.Christmas-dark #lit-feast { color: #ffe45c
 .guide-next { flex: 1; min-width: 0; background: var(--strong); color: var(--on-strong); }
 .guide-skip { margin-right: 8px; border: 1.5px solid var(--line); color: var(--ink); }
 .guide-skip[hidden] { display: none; }
+/* The contacts wait in the notice for the guide to copy; the notice itself does not show them */
+#releaseNotesModal .release-notes-contact { display: none; }
