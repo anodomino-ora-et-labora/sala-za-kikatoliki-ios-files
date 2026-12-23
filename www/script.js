@@ -1703,7 +1703,6 @@ function setTextSize(px) {
 
 // guide.js is read only when somebody opens the guide
 function openGuide(firstTime) {
-  localStorage.setItem("newDesignGuideShown", "true");
   if (window.showGuide) return showGuide(firstTime);
   const file = document.createElement("script");
   file.src = "guide.js";
@@ -2666,6 +2665,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   const releaseNotesSeenKey = release
     ? "releaseNotesVersion" + release.version.replace(/\./g, "_") + "Seen" : "";
 
+  // The guide opens by itself only for people who come from version 4 or older. Every
+  // version leaves its "seen" key on the phone, so a key of version 5 or later means the
+  // new design is known, and 5.0 -> 5.1 and all later updates show only the notice.
+  const cameFromOldDesign = !Object.keys(localStorage)
+    .some(key => /^releaseNotesVersion([5-9]|[1-9]\d)/.test(key));
+
   const showReleaseNotes = () => {
     const lang = localStorage.getItem("language") === "sw" ? "sw" : "en";
     if (!releaseNotesModal || !release) return;
@@ -2688,12 +2693,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     releaseNotesModal.classList.add("show");
   };
 
-  document.getElementById("dismissReleaseNotesBtn").addEventListener("click", () => {
+  const finishNotice = () => {
     localStorage.setItem(releaseNotesSeenKey, "true");
     releaseNotesModal.classList.remove("show");
-    // The new design is new to everyone: the guide follows the notice, once
-    if (!localStorage.getItem("newDesignGuideShown")) openGuide();
-  });
+    if (cameFromOldDesign) openGuide();
+  };
+  document.getElementById("dismissReleaseNotesBtn").addEventListener("click", finishNotice);
 
   if (!userName || !language) {
     if (setupModal) setupModal.style.display = "flex";
@@ -2705,6 +2710,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     updateLanguage(language);
     updateGreeting(userName, language);
     showReleaseNotes();
+    // An update written for the other language shows no notice; the guide still comes
+    if (release && cameFromOldDesign && !releaseNotesModal.classList.contains("show")) finishNotice();
   }
 
   // === 7.4 INITIALIZE UI ELEMENTS ===

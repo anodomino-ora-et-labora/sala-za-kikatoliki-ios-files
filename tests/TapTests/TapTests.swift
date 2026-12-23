@@ -1,0 +1,103 @@
+import XCTest
+
+// Each test starts by setting what the phone has saved, through "-openPage", which only
+// test builds of the app understand (MainViewController.swift).
+final class TapTests: XCTestCase {
+    let app = XCUIApplication(bundleIdentifier: "com.salazakikatoliki.oraetlabora")
+    let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    var web: XCUIElement { app.webViews.firstMatch }
+
+    override func setUp() { continueAfterFailure = true }
+
+    // Starts the app and runs a script in it about six seconds later
+    func open(_ js: String) { app.launchArguments = ["-openPage", "void 0;" + js]; app.launch(); sleep(9) }
+    func start() { app.terminate(); app.launchArguments = []; app.launch(); sleep(7) }
+    func shot(_ name: String) {
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        a.name = name; a.lifetime = .keepAlways; add(a)
+    }
+    func check(_ ok: Bool, _ what: String) {
+        print("CHECK \(ok ? "ok" : "FAILED"): \(what)")
+        if !ok { shot("failed \(what)") }
+        XCTAssertTrue(ok, what)
+    }
+    func allow() { let b = home.alerts.buttons["Allow"]; if b.waitForExistence(timeout: 4) { b.tap() } }
+    func press(_ label: String) {
+        let b = web.buttons[label].firstMatch
+        let there = b.waitForExistence(timeout: 15) && b.isHittable
+        check(there, "button \(label) can be pressed")
+        if there { b.tap(); sleep(1) }
+    }
+    func text(_ part: String) -> XCUIElement {
+        web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
+    }
+    var guide: XCUIElement { web.buttons["Ruka"].firstMatch }
+    func person(_ keys: String) {
+        open("localStorage.clear();Object.assign(localStorage,{userName:'Anna',language:'sw'\(keys)});location.reload()")
+        allow()
+    }
+    func readGuide(contacts: Bool, _ name: String) {
+        for page in 2...4 { press("Endelea"); shot("\(name) guide \(page)") }
+        check(text("WhatsApp").exists == contacts, contacts ? "the guide ends with the contacts" : "the guide has no contacts")
+        press("Sawa")
+        check(!web.staticTexts["4 / 4"].exists, "the guide closes")
+    }
+    func quietStart() {
+        start()
+        check(web.buttons["Nyumbani"].firstMatch.isHittable && !guide.exists && !web.buttons["Sawa"].exists,
+              "the next start shows neither the notice nor the guide")
+    }
+
+    func testNewPerson() {
+        open("localStorage.clear();location.reload()")
+        let name = web.textFields.firstMatch
+        check(name.waitForExistence(timeout: 10), "the name is asked"); shot("new name")
+        name.tap(); name.typeText("Anna"); press("Save"); shot("new text size")
+        press("Endelea"); allow()
+        check(guide.waitForExistence(timeout: 20), "a new person gets the guide"); shot("new guide 1")
+        readGuide(contacts: true, "new")
+        for tab in ["Muhimu", "Maalumu", "Watakatifu", "Rozari", "Nyumbani"] { press(tab); shot("menu \(tab)") }
+        quietStart()
+    }
+
+    func testFromVersion4() {
+        person(",releaseNotesVersion4_4Seen:'true'")
+        check(web.buttons["Sawa"].firstMatch.waitForExistence(timeout: 10), "the notice comes"); shot("old notice")
+        press("Sawa")
+        check(guide.waitForExistence(timeout: 10), "the guide follows the notice"); shot("old guide 1")
+        readGuide(contacts: false, "old")
+        check(text("Anna").exists, "the name is kept"); shot("old home")
+        quietStart()
+    }
+
+    // A made-up earlier version 5: its notice was closed, and the present one was not
+    func testFromVersion5() {
+        person(",releaseNotesVersion5_00Seen:'true'")
+        press("Sawa"); sleep(3)
+        check(!guide.exists, "no guide for somebody who knows version 5"); shot("later home")
+        quietStart()
+    }
+
+    func testReminders() {
+        person("")
+        open("localStorage['releaseNotesVersion'+RELEASE.version.replace(/\\./g,'_')+'Seen']='true'")
+        let opens = [1: ["Umenilinda usiku huu"], 2: ["alimpasha habari", "leluya"], 3: ["Jana"],
+                     4: ["alimpasha habari", "leluya"], 5: ["Tunakushukuru ee Mungu kwa mema"], 6: ["Noeli"]]
+        for (mode, slot) in [("closed", 1), ("closed", 2), ("closed", 3), ("closed", 4), ("closed", 5), ("closed", 6),
+                             ("background", 3), ("background", 5), ("open", 1)] {
+            let title = "TAP \(mode) \(slot)"
+            let day = slot == 6 ? "Date.UTC(new Date().getFullYear(),11,25)" : "Date.now()"
+            open("Capacitor.Plugins.LocalNotifications.schedule({notifications:[{id:\(slot)*1e6+Math.floor(\(day)/864e5),title:'\(title)',body:'test',schedule:{at:new Date(Date.now()+8000)}}]})")
+            if mode == "closed" { app.terminate() }
+            if mode == "background" { XCUIDevice.shared.press(.home) }
+            let banner = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+            guard banner.waitForExistence(timeout: 20) else { check(false, "\(title): the reminder comes"); continue }
+            banner.tap()
+            check(app.wait(for: .runningForeground, timeout: 15), "\(title): the app opens")
+            sleep(mode == "closed" ? 7 : 4)
+            let found = opens[slot]!.contains { text($0).exists }
+            let window = slot != 6 || web.buttons["Funga / Close"].firstMatch.isHittable
+            check(found && window, "\(title): shows the right page"); shot("reminder \(mode) \(slot)")
+        }
+    }
+}
