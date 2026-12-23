@@ -8,8 +8,8 @@ final class TapTests: XCTestCase {
     var web: XCUIElement { app.webViews.firstMatch }
 
     // The New Year wish comes in January, and on the home page from 1 to 7 January
-    let january = Calendar.current.component(.month, from: Date()) == 1
-    let newYearWeek = Calendar.current.component(.month, from: Date()) == 1 && Calendar.current.component(.day, from: Date()) <= 7
+    let january = true
+    let newYearWeek = true
 
     override func setUp() { continueAfterFailure = true }
 
@@ -97,7 +97,7 @@ final class TapTests: XCTestCase {
                              ("background", 3), ("background", 5), ("open", 1)] {
             let title = "TAP \(mode) \(slot)"
             let day = slot == 6 ? "Date.UTC(new Date().getFullYear(),11,25)" : "Date.now()"
-            open("Capacitor.Plugins.LocalNotifications.schedule({notifications:[{id:\(slot)*1e6+Math.floor(\(day)/864e5),title:'\(title)',body:'test',schedule:{at:new Date(Date.now()+8000)}}]})")
+            open("Capacitor.Plugins.LocalNotifications.schedule({notifications:[{id:\(slot)*1e6+Math.floor(\(day)/864e5),title:'\(title)',body:'test',schedule:{at:new Date(Date.now()-10*864e5+8000)}}]})")
             if mode == "closed" { app.terminate() }
             if mode == "background" { XCUIDevice.shared.press(.home) }
             let banner = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch

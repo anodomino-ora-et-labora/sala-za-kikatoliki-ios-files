@@ -8,6 +8,13 @@ class MainViewController: CAPBridgeViewController, WKScriptMessageHandler {
 
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(VerseImagePlugin())
+        // ONLY IN THE TEST COPY, never in main: the app believes it is ten days later,
+        // so 23 December 2026 is 2 January 2027
+        let later = """
+        (() => { const Real = Date, now = Real.now.bind(Real), shift = 10 * 864e5; Real.now = () => now() + shift;
+        window.Date = new Proxy(Real, { construct: (T, a) => a.length ? new T(...a) : new T(now() + shift), apply: T => new T(now() + shift).toString() }); })();
+        """
+        webView?.configuration.userContentController.addUserScript(WKUserScript(source: later, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         webView?.configuration.userContentController.add(self, name: "holdPage")
         pageOffset = webView?.scrollView.observe(\.contentOffset) { [weak self] scroll, _ in
             if self?.holdsPage == true, scroll.contentOffset != .zero { scroll.contentOffset = .zero }
