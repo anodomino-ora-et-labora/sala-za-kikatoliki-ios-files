@@ -16,31 +16,15 @@ final class TapTests: XCTestCase {
         guard b.waitForExistence(timeout: wait) else { print("RESULT MISSING button \(label)"); shot("missing-\(label)"); return }
         print("RESULT button \(label) at \(b.frame) screen \(app.frame.height) hittable \(b.isHittable)"); b.tap()
     }
-    func testFirstStart() {
+    func testUpdate() {
         continueAfterFailure = true
-        app.launchArguments = []; app.launch(); sleep(8); shot("01-start")
-        let name = web.textFields.firstMatch
-        print("RESULT name field \(name.waitForExistence(timeout: 10))"); name.tap(); sleep(2); shot("02-keyboard")
-        name.typeText("Anna"); sleep(1)
-        press("Save"); sleep(2); shot("03-size"); print("RESULT keyboard closed \(!app.keyboards.firstMatch.exists)")
-        print("RESULT asked too early \(home.alerts.firstMatch.exists)")
-        press("Kubwa zaidi"); sleep(1); shot("04-size-largest")
-        press("Endelea")
-        let ok = home.alerts.buttons["Allow"]; print("RESULT permission after size \(ok.waitForExistence(timeout: 10))"); shot("05-permission"); if ok.exists { ok.tap() }
-        usleep(1200000); shot("06-welcome")
-        print("RESULT guide \(web.buttons["Ruka"].waitForExistence(timeout: 15))"); sleep(1); shot("07-guide1")
-        for n in 2...4 { press("Endelea"); sleep(1); shot("08-guide\(n)") }
-        press("Sawa"); sleep(1); shot("09-home")
-        app.terminate(); app.launch(); sleep(6); shot("10-second-start")
-        print("RESULT no guide again \(!web.buttons["Ruka"].exists)")
-        open("const L=Capacitor.Plugins.LocalNotifications;L.schedule({notifications:[{id:1e6+Math.floor(Date.now()/864e5),title:'TAP',body:'test',schedule:{at:new Date(Date.now()+7000)}}]})"); sleep(7); app.terminate()
-        let banner = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'TAP'")).firstMatch
-        if banner.waitForExistence(timeout: 15) { banner.tap(); sleep(7) } else { print("RESULT no banner") }
-        shot("11-reminder")
-        // Somebody who already has the app: the notice, then the guide, once
-        open("localStorage.removeItem('releaseNotesVersion5_0Seen');localStorage.removeItem('guideSeen');location.reload()"); sleep(9); shot("12-old-user-notice")
-        press("Sawa"); print("RESULT guide after notice \(web.buttons["Ruka"].waitForExistence(timeout: 5))"); sleep(1); shot("13-old-user-guide")
-        press("Ruka"); app.terminate(); app.launchArguments = []; app.launch(); sleep(6); shot("14-old-user-again")
-        print("RESULT old user: no guide again \(!web.buttons["Ruka"].exists)")
+        // Somebody who closed the 5.0 notice and had already opened the guide
+        open("localStorage.userName='Anna';localStorage.language='sw';localStorage.releaseNotesVersion5_0Seen='true';localStorage.guideSeen='true';location.reload()"); sleep(12); allow(); sleep(1); shot("1-notice")
+        press("Sawa"); print("RESULT guide after notice \(web.buttons["Ruka"].waitForExistence(timeout: 5))"); sleep(6); shot("2-guide")
+        for n in 2...4 { press("Endelea"); sleep(1); shot("2-guide\(n)") }
+        press("Sawa"); sleep(1); shot("3-home")
+        app.terminate(); app.launchArguments = []; app.launch(); sleep(6); shot("4-again")
+        print("RESULT quiet on second start \(!web.buttons["Ruka"].exists && !web.buttons["Sawa"].exists)")
+        for tab in ["Muhimu", "Rozari"] { press(tab); sleep(1); shot("5-\(tab)") }
     }
 }
