@@ -37,7 +37,10 @@ final class TapTests: XCTestCase {
     }
     var guide: XCUIElement { web.buttons["Ruka"].firstMatch }
     func person(_ keys: String) {
-        open("localStorage.clear();Object.assign(localStorage,{userName:'Anna',language:'sw'\(keys)});location.reload()")
+        let js = "localStorage.clear();Object.assign(localStorage,{userName:'Anna',language:'sw'\(keys)});location.reload()"
+        open(js)
+        // The very first start on a new phone can be so slow that the script came too early
+        if web.buttons["Save"].exists { print("Set the person again"); open(js) }
         allow()
     }
     func readGuide(contacts: Bool, _ name: String) {
