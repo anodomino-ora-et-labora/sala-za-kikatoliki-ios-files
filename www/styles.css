@@ -94,6 +94,10 @@ header :focus-visible { outline-color: currentColor; }
    Sized in px so the text-size setting cannot push labels out.     */
 .main-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 110; display: flex; justify-content: center; padding-bottom: var(--safe-bottom); background: var(--bg); border-top: 1px solid var(--line); }
 .main-nav .category { flex: 1 1 0; min-width: 0; max-width: 9rem; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-size: min(max(14px, 0.9rem), 4vw); line-height: 1; color: var(--muted); }
+/* iPhone: the home bar needs less room than its safe area. Android's buttons need all of it. */
+@supports (-webkit-touch-callout: none) {
+  .main-nav { padding-bottom: calc(var(--safe-bottom) - 16px); padding-bottom: max(0px, calc(var(--safe-bottom) - 16px)); }
+}
 /* Room by the length of the Swahili words, so they can be large */
 .main-nav [data-category-id="home"] { flex-grow: 1.1; }
 .main-nav [data-category-id="Basic Prayers"] { flex-grow: 0.95; }
