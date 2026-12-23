@@ -1,0 +1,13 @@
+name: TapTest
+options: { bundleIdPrefix: test.tap, deploymentTarget: { iOS: "16.0" } }
+settings: { GENERATE_INFOPLIST_FILE: YES, CODE_SIGNING_ALLOWED: NO }
+targets:
+  Host: { type: application, platform: iOS, sources: [Host] }
+  TapTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [TapTests]
+    dependencies: [{ target: Host }]
+    settings: { TEST_TARGET_NAME: Host }
+schemes:
+  TapTests: { build: { targets: { Host: all, TapTests: [test] } }, test: { targets: [TapTests] } }

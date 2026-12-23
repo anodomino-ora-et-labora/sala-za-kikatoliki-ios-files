@@ -1,0 +1,43 @@
+name: Test the iPhone app
+
+# Taps through the app on two simulated iPhones. Only by hand: it takes about 18 minutes,
+# and Mac minutes count ten times.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-test
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Use the newest Xcode 26
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -iv beta | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+      - run: npm ci
+      - run: npx cap sync ios
+      - run: which xcodegen || brew install -q xcodegen
+      - name: Build for the simulator
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim \
+            CODE_SIGNING_ALLOWED=NO -quiet build
+      - name: Tap through the app
+        run: bash tests/ios/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: out
+          retention-days: 7
