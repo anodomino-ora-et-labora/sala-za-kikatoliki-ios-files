@@ -23,6 +23,10 @@ window.RELEASE = {
     {
       "en": "New prayers, including the Way of the Cross, and stories of the saints.",
       "sw": "Sala mpya, ikiwemo Njia ya Msalaba, na historia za watakatifu."
+    },
+    {
+      "en": "Is the text too small? Open the settings at the top right and make it larger.",
+      "sw": "Maandishi ni madogo? Fungua mipangilio juu kulia uyaongeze ukubwa."
     }
   ]
 };

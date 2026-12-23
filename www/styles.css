@@ -93,7 +93,12 @@ header :focus-visible { outline-color: currentColor; }
 /* ---------- 5 Bottom menu ----------
    Sized in px so the text-size setting cannot push labels out.     */
 .main-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 110; display: flex; justify-content: center; padding-bottom: var(--safe-bottom); background: var(--bg); border-top: 1px solid var(--line); }
-.main-nav .category { flex: 1 1 0; min-width: 0; max-width: 9rem; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; line-height: 1; color: var(--muted); }
+.main-nav .category { flex: 1 1 0; min-width: 0; max-width: 9rem; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-size: min(max(14px, 0.9rem), 4vw); line-height: 1; color: var(--muted); }
+/* Room by the length of the Swahili words, so they can be large */
+.main-nav [data-category-id="home"] { flex-grow: 1.1; }
+.main-nav [data-category-id="Basic Prayers"] { flex-grow: 0.95; }
+.main-nav [data-category-id="Saints"] { flex-grow: 1.2; }
+.main-nav [data-category-id="Rosary"] { flex-grow: 0.75; }
 .main-nav .ico { width: 44px; height: 28px; padding: 2px 0; border-radius: 14px; }
 .main-nav .category.active { color: var(--ink); font-weight: 700; }
 .main-nav .category.active .ico { background: var(--active); color: var(--on-active); }
@@ -260,8 +265,8 @@ body.Christmas-light #lit-feast, body.Christmas-dark #lit-feast { color: #ffe45c
 .modal, .welcomeModal, .setupmodal, #aboutModal { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 300; align-items: center; justify-content: center; padding: calc(1rem + var(--safe-top)) 1rem calc(1rem + var(--safe-bottom)); background: rgba(0, 0, 0, 0.55); }
 .modal.show, .welcomeModal.show { display: flex; }
 #releaseNotesModal { z-index: 310; }
-.modal-content, .about-content, .setupmodal-content { position: relative; width: 100%; max-width: 26rem; max-height: 100%; overflow-y: auto; padding: 1.5rem 1.25rem; background: var(--bg); color: var(--ink); border-radius: 24px; }
-.modal-content h2, .about-content h2 { padding-right: 2.75rem; font-size: 1.35rem; }
+.modal-content, .about-content, .setupmodal-content { position: relative; width: 100%; max-width: 26rem; max-height: 100%; overflow-y: auto; padding: 1.5rem 1.25rem; padding: min(1.5rem, 28px) min(1.25rem, 22px); background: var(--bg); color: var(--ink); border-radius: 24px; }
+.modal-content h2, .about-content h2 { padding-right: 44px; font-size: 1.35rem; font-size: min(1.35rem, 34px); }
 #closeAbout, #closeFeast, #closeNotification { position: absolute; top: 0.75rem; right: 0.75rem; width: 48px; height: 48px; border-radius: 50%; font-size: 1.75rem; line-height: 1; color: var(--muted); }
 #aboutText { margin: 0.75rem 0 1rem; white-space: pre-line; }
 #feastPopupStory { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1.5px solid var(--line); font: 400 1.15rem/1.6 var(--read); }
@@ -276,9 +281,9 @@ body.Christmas-light #lit-feast, body.Christmas-dark #lit-feast { color: #ffe45c
 .about-contact h3, .release-notes-contact h3 { font-size: 1rem; }
 .about-contact a, .release-notes-contact a { display: flex; align-items: center; min-height: 48px; padding: 0.5rem 0; color: var(--accent); font-weight: 700; border-bottom: 1px solid var(--line); text-decoration: none; overflow-wrap: anywhere; }
 
-#dismissReleaseNotesBtn, #saveNotificationSettingsBtn, #saveUserDetailsBtn { width: 100%; min-height: 52px; margin-top: 1rem; padding: 0.6rem 1rem; border-radius: 26px; background: var(--strong); color: var(--on-strong); font-size: 1.05rem; font-weight: 700; }
+#dismissReleaseNotesBtn, #saveNotificationSettingsBtn, #saveUserDetailsBtn, #textSizeDoneBtn { width: 100%; min-height: 52px; margin-top: 1rem; padding: 0.6rem 1rem; border-radius: 26px; background: var(--strong); color: var(--on-strong); font-size: 1.05rem; font-weight: 700; }
 .notification-setting { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); }
-.notification-setting label { flex: 1; padding: 0.6rem 0; line-height: 1.35; }
+.notification-setting label { flex: 1; min-width: 0; overflow-wrap: anywhere; padding: 0.6rem 0; line-height: 1.35; }
 #alarmPermissionBtn { width: 100%; min-height: 48px; margin-top: 1rem; padding: 0.6rem 1rem; border: 1.5px solid var(--accent); border-radius: 24px; color: var(--accent); }
 #alarmPermissionBtn[disabled] { border-color: var(--line); color: var(--muted); }
 
@@ -295,6 +300,15 @@ body.Christmas-light #lit-feast, body.Christmas-dark #lit-feast { color: #ffe45c
 .setupmodal-content h2 { margin-bottom: 1rem; background: var(--cloth) border-box; color: var(--on-cloth); border: 32px solid transparent; border-image: var(--kanga) 32 / 32px round; padding: 1.25rem 0.25rem; text-align: center; font-size: 1.5rem; }
 .setupmodal-content p { color: var(--muted); }
 .setupmodal-content > label { display: block; margin: 1rem 0 0.35rem; font-weight: 700; }
+.size-step { display: none; }
+.sizing .size-step { display: block; }
+.sizing .setupmodal-content > :not(.size-step) { display: none; }   /* no banner: the sample must be in view */
+.size-step .text-sample + p { margin-top: 1rem; }
+#releaseNotesModal h2 { padding-right: 0; }
+.text-sizes { display: flex; margin-top: 0.75rem; flex-wrap: wrap; gap: 8px; }
+.text-sizes button { flex: 1 1 auto; min-height: 48px; padding: 0.3rem 0.75rem; border: 1.5px solid var(--line); border-radius: 24px; background: var(--bg); color: var(--ink); font-size: 1rem; }
+.text-sizes button[aria-pressed="true"] { border-color: var(--strong); background: var(--strong); color: var(--on-strong); font-weight: 700; }
+.setupmodal-content .text-sample, .text-sample { margin: 0.75rem 0 0; font: 400 1.2rem/1.5 var(--read); color: var(--ink); }
 #userNameInput { width: 100%; height: 48px; padding: 0 1rem; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); }
 #userNameInput::placeholder { color: var(--muted); opacity: 0.55; }
 #saveUserDetailsBtn { margin-bottom: 0.75rem; }

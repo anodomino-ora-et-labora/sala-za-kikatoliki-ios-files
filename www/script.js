@@ -1696,6 +1696,26 @@ function showCategory(categoryId) {
   }
 }
 
+function setTextSize(px) {
+  document.documentElement.style.fontSize = px + "px";
+  localStorage.setItem("fontSize", px + "px");
+}
+
+// Second page of the first start; resolves when Continue is pressed
+function askTextSize() {
+  const setup = document.getElementById("setupModal"), buttons = setup.querySelectorAll(".text-sizes button");
+  const choose = px => {
+    setTextSize(px);
+    document.getElementById("fontSizeSlider").value = px;
+    buttons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.size === px)));
+  };
+  choose("16");
+  buttons.forEach(button => { button.onclick = () => { choose(button.dataset.size); button.scrollIntoView({ block: "nearest" }); }; });
+  setup.classList.add("sizing");
+  setup.scrollTop = 0;
+  return new Promise(done => { document.getElementById("textSizeDoneBtn").onclick = done; });
+}
+
 function toggleSettings() { document.getElementById('settings').classList.toggle('show'); }
 
 // === 4.4 PRAYER & MODAL INTERACTIONS ===
@@ -2726,6 +2746,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       updateLanguage(language);
       updateGreeting(name, language);
       nameInput.blur();
+      await askTextSize();
       setupModal.classList.add("closing");   // fades away, see styles.css
       setTimeout(() => {
         setupModal.style.display = "none";
@@ -2842,9 +2863,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.getElementById('darkMode').addEventListener('change', toggleDarkMode);
   document.getElementById('fontSizeSlider').addEventListener('input', (e) => {
-    const size = `${e.target.value}px`;
-    document.documentElement.style.fontSize = size;
-    localStorage.setItem("fontSize", size);
+    setTextSize(e.target.value);
   });
 
   // Notification Settings Button

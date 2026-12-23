@@ -56,6 +56,18 @@
         placeholder="Jina" data-en="Name" data-sw="Jina" />
       <button id="saveUserDetailsBtn">Save</button>
       <p style="font-size: smaller; font-weight: bold;">©AnoDomino-2025</p>
+      <!-- After the name: the text size, see askTextSize() -->
+      <div class="size-step">
+        <p id="textSizeLabel" data-en="Choose the text size you can read well:" data-sw="Chagua ukubwa wa maandishi unaosoma vizuri:">Chagua ukubwa wa maandishi unaosoma vizuri:</p>
+        <div class="text-sizes" role="group" aria-labelledby="textSizeLabel">
+          <button type="button" data-size="16" data-en="Normal" data-sw="Kawaida">Kawaida</button>
+          <button type="button" data-size="20" data-en="Large" data-sw="Kubwa">Kubwa</button>
+          <button type="button" data-size="26" data-en="Extra large" data-sw="Kubwa zaidi">Kubwa zaidi</button>
+        </div>
+        <p class="text-sample" data-en="Our Father, who art in heaven, hallowed be thy name; thy kingdom come; thy will be done." data-sw="Baba yetu uliye mbinguni, jina lako litukuzwe, ufalme wako ufike, utakalo lifanyike.">Baba yetu uliye mbinguni, jina lako litukuzwe, ufalme wako ufike, utakalo lifanyike.</p>
+        <p data-en="You can change it later in the settings." data-sw="Unaweza kubadilisha baadaye kwenye mipangilio.">Unaweza kubadilisha baadaye kwenye mipangilio.</p>
+        <button id="textSizeDoneBtn" type="button" data-en="Continue" data-sw="Endelea">Endelea</button>
+      </div>
     </div>
   </div>
   <!-- Share the verse as a picture -->
@@ -3028,7 +3040,8 @@ Kwa mimi mwenyewe Ee Yesu mpendelevu, naomba unijalie roho ya imani na utii mnye
       <input type="checkbox" id="darkMode">
     </div>
     <label for="fontSizeSlider" data-en="Font Size:" data-sw="Kubadilisha Ukubwa wa Herufi:">Font Size:</label>
-    <input type="range" id="fontSizeSlider" min="14" max="24" value="16">
+    <input type="range" id="fontSizeSlider" min="14" max="30" value="16">
+    <p class="text-sample" data-en="Our Father, who art in heaven, hallowed be thy name." data-sw="Baba yetu uliye mbinguni, jina lako litukuzwe.">Baba yetu uliye mbinguni, jina lako litukuzwe.</p>
     <button id="notificationSettingsBtn" data-en="Notifications" data-sw="Arifa">Arifa</button>
     <button id="aboutBtn" type="button"><span id="aboutLabel" data-en="About this app" data-sw="Kuhusu app hii">Kuhusu app hii</span></button>
   </div>
