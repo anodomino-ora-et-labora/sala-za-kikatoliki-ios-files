@@ -48,7 +48,7 @@ body.red-dark { --cloth: linear-gradient(135deg, #a30f0f, #6a0000); --strong: #d
 
 /* ---------- 3 Base ---------- */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { font-size: 16px; -webkit-text-size-adjust: 100%; scroll-padding: 5rem 0 calc(64px + 1rem); }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; scroll-padding: calc(5rem + var(--safe-top)) 0 calc(64px + 1rem); }
 body { font: 400 1rem/1.5 var(--ui); background: var(--bg); color: var(--ink); overflow-wrap: break-word; }
 button, input { font: inherit; color: inherit; }
 button { border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }

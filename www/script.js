@@ -1944,7 +1944,7 @@ function updateLiturgicalDisplay() {
     if (litInfoDiv) {
       litInfoDiv.dataset.titleEn = result.name_en;
       litInfoDiv.dataset.titleSw = result.name_sw;
-      litInfoDiv.dataset.story = fixed && result === fixed ? fixedKey : { Christmas: "12-25", Epiphany: "1-6" }[result.name_en] || "";
+      litInfoDiv.dataset.story = storyKey(result, fixed && result === fixed ? fixedKey : "");
       litInfoDiv.dataset.infoEn = result.info_en || "";
       litInfoDiv.dataset.infoSw = result.info_sw || "";
     }
@@ -2091,10 +2091,55 @@ function prayerNotificationPayload(slot, date, title, body) {
     smallIcon: 'notification_icon',
     largeIcon: 'ic_launcher_foreground'
   };
-  if (slot === READINGS_SLOT) {
-    payload.extra = { destination: 'daily-readings' };
-  }
   return payload;
+}
+
+// Tapping a reminder opens what it is about. The id tells which one it is and its day,
+// so reminders armed by an earlier version of the app work too.
+const REMINDER_PRAYERS = { 1: "Morning Prayer", 2: "The Angelus Prayer.", 4: "The Angelus Prayer.", 5: "Evening Prayer" };
+
+function openReminder(id) {
+  if (!isPrayerNotificationId(id) || id === PRAYER_SUMMARY_ID) return;
+  if (document.getElementById("setupModal").style.display === "flex") return;   // no name yet
+  document.getElementById("settings").classList.remove("show");
+  document.getElementById("feastModal").style.display = "none";
+  document.getElementById("aboutModal").style.display = "none";
+  document.getElementById("notificationModal").classList.remove("show");
+  document.querySelectorAll("dialog[open]").forEach(dialog => dialog.close());
+  document.getElementById("searchResults").classList.add("hidden");
+
+  const slot = Math.floor(id / PRAYER_ID_BASE);
+  if (slot === READINGS_SLOT) {
+    showCategory("home");
+    window.dispatchEvent(new Event("open-daily-readings"));
+  } else if (slot === SAINT_SLOT) {
+    showCategory("home");
+    openFeastOf(prayerTriggerFromId(id));
+  } else if (REMINDER_PRAYERS[slot]) {
+    const title = document.querySelector(`[id="Basic Prayers"] .prayer-button [data-en="${REMINDER_PRAYERS[slot]}"]`);
+    const button = title.closest(".prayer-button");
+    showCategory("Basic Prayers");
+    // Prayers left open from before are closed, so this one stands alone
+    document.querySelectorAll('[id="Basic Prayers"] .content.active').forEach(content => {
+      if (content.previousElementSibling !== button) togglePrayer(content.previousElementSibling);
+    });
+    if (!button.nextElementSibling.classList.contains("active")) togglePrayer(button);
+    button.scrollIntoView({ block: "start" });
+  }
+}
+
+// The feast or saint of any day, as when its name on the kanga is tapped
+function openFeastOf(date) {
+  const engine = new LiturgicalEngine(), key = engine.getFixedFeastKey(date), fixed = LIT_FIXED_DATA[key];
+  const feast = engine.getPrecedence(date, engine.getAnchors(date.getFullYear()), fixed);
+  if (!feast) return;
+  const sw = localStorage.getItem("language") !== "en";
+  openFeast(sw ? feast.name_sw : feast.name_en, (sw ? feast.info_sw : feast.info_en) || "", storyKey(feast, fixed && feast === fixed ? key : ""));
+}
+
+// The key of a feast in SAINT_STORIES; Christmas and Epiphany come from the moving calendar
+function storyKey(feast, fixedKey) {
+  return fixedKey || { Christmas: "12-25", Epiphany: "1-6" }[feast.name_en] || "";
 }
 
 async function requestNotificationPermission() {
@@ -2498,9 +2543,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     // here and aborted the whole start-up handler ("Loading Calendar..." forever).
     try {
       Promise.resolve(LocalNotifications.addListener('localNotificationActionPerformed', (action) => {
-        if (action?.notification?.extra?.destination !== 'daily-readings') return;
-        showCategory('home');
-        window.dispatchEvent(new Event('open-daily-readings'));
+        const id = Number(action?.notification?.id);
+        // A tap can start the app, so wait until the pages are ready
+        if (document.readyState === "complete") openReminder(id);
+        else window.addEventListener("load", () => setTimeout(() => openReminder(id), 0), { once: true });
       })).catch((error) => console.warn("Could not register notification tap handler:", error));
     } catch (error) {
       console.warn("Could not register notification tap handler:", error);

@@ -603,22 +603,29 @@
 
     // Lazy-load on first open
     if (drIsOpen && !document.querySelector(".dr-reading-block")) {
-      drUpdate(drCurrentDate);
+      return drUpdate(drCurrentDate);
     }
   }
 
-  function drOpenFromNotification() {
+  async function drOpenFromNotification() {
     const today = new Date();
     const dateChanged = drCurrentDate.getFullYear() !== today.getFullYear()
       || drCurrentDate.getMonth() !== today.getMonth()
       || drCurrentDate.getDate() !== today.getDate();
     drCurrentDate = today;
 
+    const section = document.getElementById("daily-readings-section");
+    let loading;
     if (!drIsOpen) {
-      drToggle();
+      if (dateChanged) document.getElementById("drReadingsContainer").innerHTML = "";
+      loading = drToggle();
     } else if (dateChanged || !document.querySelector(".dr-reading-block")) {
-      drUpdate(drCurrentDate);
+      loading = drUpdate(drCurrentDate);
     }
+    section.scrollIntoView({ block: "start" });
+    const place = scrollY;
+    await loading;   // the page is long enough only once the readings are in
+    if (Math.abs(scrollY - place) < 5) section.scrollIntoView({ block: "start" });
   }
 
   /* ── 15. INIT ─────────────────────────────────────────────────────── */
