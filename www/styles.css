@@ -328,8 +328,10 @@ body.Christmas-light #lit-feast, body.Christmas-dark #lit-feast { color: #ffe45c
 #feastPopupTitle { padding-right: 0; }
 
 /* ---------- The guide (guide.js) ---------- */
-#guide .modal-content { display: flex; flex-direction: column; overflow: hidden; }
-.guide-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+/* The text scrolls and the button stays in sight, here and in the "What's New" notice */
+#guide .modal-content, #releaseNotesModal .modal-content { display: flex; flex-direction: column; overflow: hidden; }
+.guide-body, .notice-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+#dismissReleaseNotesBtn { flex: none; }
 .guide-body h2 { padding-right: 0; outline: none; }
 .guide-body p { margin-top: 0.6rem; line-height: 1.5; }
 .guide-body .guide-count { margin: 0 0 0.5rem; color: var(--muted); }
