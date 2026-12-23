@@ -1,12 +1,12 @@
 name: Test the iPhone app
 
-# Taps through the app on two simulated iPhones. Only by hand: it takes about 18 minutes,
-# and Mac minutes count ten times.
+# Taps through the app on two simulated iPhones. Only by hand: it takes about 10 minutes
+# on two Macs side by side, and Mac minutes count ten times.
 on:
   workflow_dispatch:
 
 concurrency:
-  group: ios-test
+  group: ios-test-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -14,6 +14,10 @@ permissions:
 
 jobs:
   test:
+    strategy:
+      fail-fast: false
+      matrix:
+        phone: [big, small]
     runs-on: macos-15
     timeout-minutes: 45
     steps:
@@ -34,10 +38,10 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim \
             CODE_SIGNING_ALLOWED=NO -quiet build
       - name: Tap through the app
-        run: bash tests/ios/run.sh
+        run: bash tests/ios/run.sh ${{ matrix.phone }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: test-results
+          name: test-results-${{ matrix.phone }}
           path: out
           retention-days: 7

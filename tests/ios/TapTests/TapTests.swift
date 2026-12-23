@@ -7,6 +7,10 @@ final class TapTests: XCTestCase {
     let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     var web: XCUIElement { app.webViews.firstMatch }
 
+    // The New Year wish comes in January, and on the home page from 1 to 7 January
+    let january = Calendar.current.component(.month, from: Date()) == 1
+    let newYearWeek = Calendar.current.component(.month, from: Date()) == 1 && Calendar.current.component(.day, from: Date()) <= 7
+
     override func setUp() { continueAfterFailure = true }
 
     // Starts the app and runs a script in it about six seconds later
@@ -54,6 +58,10 @@ final class TapTests: XCTestCase {
         check(name.waitForExistence(timeout: 10), "the name is asked"); shot("new name")
         name.tap(); name.typeText("Anna"); press("Save"); shot("new text size")
         press("Endelea"); allow()
+        if january {
+            check(text("Hesabu 6:24-26").waitForExistence(timeout: 10), "the welcome has the New Year wish"); shot("new welcome")
+            press("Sawa")
+        }
         check(guide.waitForExistence(timeout: 20), "a new person gets the guide"); shot("new guide 1")
         readGuide(contacts: true, "new")
         for tab in ["Muhimu", "Maalumu", "Watakatifu", "Rozari", "Nyumbani"] { press(tab); shot("menu \(tab)") }
@@ -63,10 +71,12 @@ final class TapTests: XCTestCase {
     func testFromVersion4() {
         person(",releaseNotesVersion4_4Seen:'true'")
         check(web.buttons["Sawa"].firstMatch.waitForExistence(timeout: 10), "the notice comes"); shot("old notice")
+        check(text("Hesabu 6:24-26").exists == january, january ? "the notice has the New Year wish" : "no New Year wish outside January")
         press("Sawa")
         check(guide.waitForExistence(timeout: 10), "the guide follows the notice"); shot("old guide 1")
         readGuide(contacts: false, "old")
-        check(text("Anna").exists, "the name is kept"); shot("old home")
+        check(text("Anna").exists, "the name is kept")
+        check(text("Heri ya Mwaka Mpya, Anna").exists == newYearWeek, "the home page greets by the day"); shot("old home")
         quietStart()
     }
 
