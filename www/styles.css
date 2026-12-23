@@ -285,7 +285,7 @@ body.Christmas-light #lit-feast, body.Christmas-dark #lit-feast { color: #ffe45c
 .about-contact h3, .release-notes-contact h3 { font-size: 1rem; }
 .about-contact a, .release-notes-contact a { display: flex; align-items: center; min-height: 48px; padding: 0.5rem 0; color: var(--accent); font-weight: 700; border-bottom: 1px solid var(--line); text-decoration: none; overflow-wrap: anywhere; }
 
-#dismissReleaseNotesBtn, #saveNotificationSettingsBtn, #saveUserDetailsBtn, #textSizeDoneBtn { width: 100%; min-height: 52px; margin-top: 1rem; padding: 0.6rem 1rem; border-radius: 26px; background: var(--strong); color: var(--on-strong); font-size: 1.05rem; font-weight: 700; }
+#dismissReleaseNotesBtn, #closeWelcomeBtn, #saveNotificationSettingsBtn, #saveUserDetailsBtn, #textSizeDoneBtn { width: 100%; min-height: 52px; margin-top: 1rem; padding: 0.6rem 1rem; border-radius: 26px; background: var(--strong); color: var(--on-strong); font-size: 1.05rem; font-weight: 700; }
 .notification-setting { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); }
 .notification-setting label { flex: 1; min-width: 0; overflow-wrap: anywhere; padding: 0.6rem 0; line-height: 1.35; }
 #alarmPermissionBtn { width: 100%; min-height: 48px; margin-top: 1rem; padding: 0.6rem 1rem; border: 1.5px solid var(--accent); border-radius: 24px; color: var(--accent); }
@@ -344,3 +344,10 @@ body.Christmas-light #lit-feast, body.Christmas-dark #lit-feast { color: #ffe45c
 .guide-skip[hidden] { display: none; }
 /* The contacts wait in the notice for the guide to copy; the notice itself does not show them */
 #releaseNotesModal .release-notes-contact { display: none; }
+
+/* ---------- New Year wish, in January ---------- */
+.new-year { margin: 0 0 1rem; padding: 0.875rem 1rem; border-radius: 16px; background: var(--tint); }
+.new-year strong { display: block; font-size: 1.2rem; line-height: 1.3; color: var(--accent); }
+.new-year em { display: block; margin: 0.4rem 0; font-family: var(--read); line-height: 1.5; }
+.new-year small { font-size: 0.9rem; color: var(--muted); }
+#welcomeModal .new-year { margin: 1rem 0 0; }

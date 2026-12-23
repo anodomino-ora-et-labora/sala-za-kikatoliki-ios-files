@@ -1328,7 +1328,7 @@ const rosarySets = {
 // === 3.4 TRANSLATIONS & MESSAGES ===
 const translations = {
   greeting: { en: (name) => `Welcome, ${name}!`, sw: (name) => `Karibu, ${name}!` },
-  // 25 December to 1 January
+  // 25 to 31 December
   christmas: {
     en: (name) => `Merry Christmas, ${name}!`, sw: (name) => `Heri ya Noeli, ${name}!`,
     line_en: "Christ is born! Come, let us adore Him.", line_sw: "Kristo amezaliwa! Njoni tumwabudu."
@@ -1337,8 +1337,29 @@ const translations = {
   easter: {
     en: (name) => `Happy Easter, ${name}!`, sw: (name) => `Heri ya Pasaka, ${name}!`,
     line_en: "Christ is risen! Alleluia!", line_sw: "Kristo amefufuka! Aleluya!"
+  },
+  // 1 to 7 January
+  newYear: {
+    en: (name) => `Happy New Year, ${name}!`, sw: (name) => `Heri ya Mwaka Mpya, ${name}!`,
+    line_en: "May peace be with you as you pray today.", line_sw: "Amani iwe nawe wakati unaposali leo."
   }
 };
+
+// All of January, every year: a wish and the blessing of 1 January (first reading of the day),
+// for the welcome window of new people and the "What's New" notice. Null in other months.
+function newYearWish(name, lang) {
+  const today = new Date(), sw = lang === "sw";
+  if (today.getMonth() !== 0) return null;
+  const box = document.createElement("div");
+  box.className = "new-year";
+  const add = (tag, text) => box.appendChild(document.createElement(tag)).textContent = text;
+  add("strong", `${sw ? "Heri ya Mwaka Mpya" : "Happy New Year"} ${today.getFullYear()}, ${name}!`);
+  add("em", sw
+    ? "Bwana akubarikie, na kukulinda; Bwana akuangazie nuru za uso wake, na kukufadhili; Bwana akuinulie uso wake, na kukupa Amani."
+    : "The Lord bless thee, and keep thee. The Lord shew his face to thee, and have mercy on thee. The Lord turn his countenance to thee, and give thee peace.");
+  add("small", sw ? "Hesabu 6:24-26" : "Numbers 6:24-26");
+  return box;
+}
 
 // ==========================================
 // PART 4: UI UTILITY FUNCTIONS
@@ -1641,7 +1662,8 @@ function updateGreeting(name, lang) {
   const today = new Date(), day = `${today.getMonth() + 1}-${today.getDate()}`;
   const { easter, divineMercy } = new LiturgicalEngine().getAnchors(today.getFullYear());
   const date = stripTime(today);
-  const feast = (today.getMonth() === 11 && today.getDate() >= 25) || day === "1-1" ? translations.christmas
+  const feast = today.getMonth() === 11 && today.getDate() >= 25 ? translations.christmas
+    : today.getMonth() === 0 && today.getDate() <= 7 ? translations.newYear
     : date >= easter && date <= divineMercy ? translations.easter : null;
   if (name) {
     const greeting = feast || translations.greeting;
@@ -2690,6 +2712,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     list.textContent = "";
     list.append(
       ...release.notes.map(note => fill(document.createElement("li"), note.en, note.sw)));
+    const wish = newYearWish(localStorage.getItem("userName"), lang);
+    if (wish) document.getElementById("releaseNotesTitle").before(wish);
     releaseNotesModal.classList.add("show");
   };
 
@@ -2794,8 +2818,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             welcomeBody.textContent = `Together We Pray To Our God so as to grow in faith and spirituality.`;
           }
           welcomeModal.classList.add('show');
-          // Auto-dismiss after 3 seconds
-          setTimeout(() => {
+          const closeWelcome = () => {
             welcomeModal.classList.add('closing');
             setTimeout(() => {
               welcomeModal.classList.remove('show', 'closing');
@@ -2803,7 +2826,16 @@ document.addEventListener("DOMContentLoaded", async () => {
               localStorage.setItem(releaseNotesSeenKey, "true");
               openGuide(true);
             }, 800); // duration of exit animation
-          }, 3000);
+          };
+          const wish = newYearWish(name, selectedLanguage);
+          if (wish) {   // a blessing needs time, so it waits for a tap
+            const ok = document.createElement("button");
+            ok.type = "button";
+            ok.id = "closeWelcomeBtn";
+            ok.textContent = selectedLanguage === 'sw' ? "Sawa" : "OK";
+            ok.addEventListener("click", closeWelcome, { once: true });
+            welcomeBody.after(wish, ok);
+          } else setTimeout(closeWelcome, 3000);
         }
       } catch (e) { console.warn('welcome modal show failed', e); }
 
