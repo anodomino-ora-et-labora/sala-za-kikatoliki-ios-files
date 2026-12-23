@@ -1703,6 +1703,7 @@ function setTextSize(px) {
 
 // guide.js is read only when somebody opens the guide
 function openGuide() {
+  localStorage.setItem("guideSeen", "true");
   if (window.showGuide) return showGuide();
   const file = document.createElement("script");
   file.src = "guide.js";
@@ -2690,6 +2691,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("dismissReleaseNotesBtn").addEventListener("click", () => {
     localStorage.setItem(releaseNotesSeenKey, "true");
     releaseNotesModal.classList.remove("show");
+    // The new design is new to everyone: the guide follows the notice, once
+    if (!localStorage.getItem("guideSeen")) openGuide();
   });
 
   if (!userName || !language) {

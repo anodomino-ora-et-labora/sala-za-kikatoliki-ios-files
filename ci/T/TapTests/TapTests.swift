@@ -37,5 +37,10 @@ final class TapTests: XCTestCase {
         let banner = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'TAP'")).firstMatch
         if banner.waitForExistence(timeout: 15) { banner.tap(); sleep(7) } else { print("RESULT no banner") }
         shot("11-reminder")
+        // Somebody who already has the app: the notice, then the guide, once
+        open("localStorage.removeItem('releaseNotesVersion5_0Seen');localStorage.removeItem('guideSeen');location.reload()"); sleep(9); shot("12-old-user-notice")
+        press("Sawa"); print("RESULT guide after notice \(web.buttons["Ruka"].waitForExistence(timeout: 5))"); sleep(1); shot("13-old-user-guide")
+        press("Ruka"); app.terminate(); app.launchArguments = []; app.launch(); sleep(6); shot("14-old-user-again")
+        print("RESULT old user: no guide again \(!web.buttons["Ruka"].exists)")
     }
 }
