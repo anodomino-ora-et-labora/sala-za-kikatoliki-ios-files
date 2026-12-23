@@ -1701,6 +1701,15 @@ function setTextSize(px) {
   localStorage.setItem("fontSize", px + "px");
 }
 
+// guide.js is read only when somebody opens the guide
+function openGuide(firstTime) {
+  if (window.showGuide) return showGuide(firstTime);
+  const file = document.createElement("script");
+  file.src = "guide.js";
+  file.onload = () => showGuide(firstTime);
+  document.head.append(file);
+}
+
 // Second page of the first start; resolves when Continue is pressed
 function askTextSize() {
   const setup = document.getElementById("setupModal"), buttons = setup.querySelectorAll(".text-sizes button");
@@ -2137,6 +2146,7 @@ function openReminder(id) {
   document.getElementById("notificationModal").classList.remove("show");
   document.querySelectorAll("dialog[open]").forEach(dialog => dialog.close());
   document.getElementById("searchResults").classList.add("hidden");
+  if (window.closeGuide) closeGuide();
 
   const slot = Math.floor(id / PRAYER_ID_BASE);
   if (slot === READINGS_SLOT) {
@@ -2655,6 +2665,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   const releaseNotesSeenKey = release
     ? "releaseNotesVersion" + release.version.replace(/\./g, "_") + "Seen" : "";
 
+  // The guide opens by itself only for people who come from version 4 or older. Every
+  // version leaves its "seen" key on the phone, so a key of version 5 or later means the
+  // new design is known, and 5.0 -> 5.1 and all later updates show only the notice.
+  const cameFromOldDesign = !Object.keys(localStorage)
+    .some(key => /^releaseNotesVersion([5-9]|[1-9]\d)/.test(key));
+
   const showReleaseNotes = () => {
     const lang = localStorage.getItem("language") === "sw" ? "sw" : "en";
     if (!releaseNotesModal || !release) return;
@@ -2677,10 +2693,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     releaseNotesModal.classList.add("show");
   };
 
-  document.getElementById("dismissReleaseNotesBtn").addEventListener("click", () => {
+  const finishNotice = () => {
     localStorage.setItem(releaseNotesSeenKey, "true");
     releaseNotesModal.classList.remove("show");
-  });
+    if (cameFromOldDesign) openGuide();
+  };
+  document.getElementById("dismissReleaseNotesBtn").addEventListener("click", finishNotice);
 
   if (!userName || !language) {
     if (setupModal) setupModal.style.display = "flex";
@@ -2692,6 +2710,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     updateLanguage(language);
     updateGreeting(userName, language);
     showReleaseNotes();
+    // An update written for the other language shows no notice; the guide still comes
+    if (release && cameFromOldDesign && !releaseNotesModal.classList.contains("show")) finishNotice();
   }
 
   // === 7.4 INITIALIZE UI ELEMENTS ===
@@ -2779,7 +2799,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             welcomeModal.classList.add('closing');
             setTimeout(() => {
               welcomeModal.classList.remove('show', 'closing');
-              showReleaseNotes();
+              // New people get the guide in place of the "What's New" notice
+              localStorage.setItem(releaseNotesSeenKey, "true");
+              openGuide(true);
             }, 800); // duration of exit animation
           }, 3000);
         }
@@ -2864,6 +2886,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById('darkMode').addEventListener('change', toggleDarkMode);
   document.getElementById('fontSizeSlider').addEventListener('input', (e) => {
     setTextSize(e.target.value);
+  });
+
+  document.getElementById('guideBtn').addEventListener('click', () => {
+    document.getElementById('settings').classList.remove('show');
+    openGuide();
   });
 
   // Notification Settings Button
