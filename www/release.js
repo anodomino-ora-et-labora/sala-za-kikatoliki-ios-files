@@ -1,7 +1,7 @@
 // The "What's New" notice. Written by scripts/release.js (npm run release).
 // audience: "en" = English users only, "sw" = Swahili users only, "both".
 window.RELEASE = {
-  "version": "5.3",
+  "version": "5.4",
   "audience": "both",
   "notes": [
     {
