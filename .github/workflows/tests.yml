@@ -1,6 +1,6 @@
 name: Test the iPhone app
 
-# Taps through the app on two simulated iPhones. Only by hand: it takes about 10 to 15 minutes,
+# Taps through the app on two simulated iPhones. Only by hand: it takes about 18 minutes,
 # and Mac minutes count ten times.
 on:
   workflow_dispatch:
@@ -34,7 +34,7 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim \
             CODE_SIGNING_ALLOWED=NO -quiet build
       - name: Tap through the app
-        run: bash tests/run.sh
+        run: bash tests/ios/run.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
