@@ -10,28 +10,32 @@ final class TapTests: XCTestCase {
     }
     func allow() { let b = home.alerts.buttons["Allow"]; if b.waitForExistence(timeout: 3) { b.tap(); print("RESULT allowed") } }
 
-    func testTaps() {
+    var web: XCUIElement { app.webViews.firstMatch }
+    func press(_ label: String, _ wait: TimeInterval = 10) {
+        let b = web.buttons[label].firstMatch
+        guard b.waitForExistence(timeout: wait) else { print("RESULT MISSING button \(label)"); shot("missing-\(label)"); return }
+        print("RESULT button \(label) at \(b.frame) screen \(app.frame.height) hittable \(b.isHittable)"); b.tap()
+    }
+    func testFirstStart() {
         continueAfterFailure = true
-        open("document.getElementById('userNameInput').focus()"); sleep(9); shot("a-name")
-        open("localStorage.userName='Anna';localStorage.language='sw';location.reload()"); sleep(12); allow(); sleep(2); shot("b-news")
-        // A plain day's saint reminder, as the version before planned it
-        open("localStorage.releaseNotesVersion5_0Seen='true';Capacitor.Plugins.LocalNotifications.schedule({notifications:[{id:6e6+Date.UTC(2026,11,30)/864e5,title:'OLD PLAIN',body:'x',schedule:{at:new Date(2026,11,30,8)}}]})"); sleep(9)
-        let list = "Capacitor.Plugins.LocalNotifications.getPending().then(r=>{const n=r.notifications;const day=x=>new Date(x.id%1e6*864e5).toISOString().slice(5,10);const s=n.filter(x=>x.id>=6e6).sort((a,b)=>a.id-b.id).map(x=>day(x)+' '+x.title+' - '+x.body);const t=n.filter(x=>x.id<6e6&&day(x)=='12-24').map(x=>x.title+' - '+x.body);document.body.innerHTML='<pre style=\"white-space:pre-wrap;padding:80px 12px;font-size:13px\">'+['TOTAL '+n.length,...s,'','12-24:',...t].join('\\n')+'</pre>'})"
-        open(list); sleep(9); shot("c-planned")
-        for (mode, slot) in [("closed", 1), ("closed", 2), ("closed", 3), ("closed", 4), ("closed", 5), ("closed", 6), ("background", 3), ("background", 5), ("open", 1)] {
-            let title = "TAP \(mode) \(slot)"
-            let day = slot == 6 ? "Date.UTC(2026,11,25)" : "Date.now()"
-            open("const L=Capacitor.Plugins.LocalNotifications;L.requestPermissions().then(()=>L.schedule({notifications:[{id:\(slot)*1e6+Math.floor(\(day)/864e5),title:'\(title)',body:'test',schedule:{at:new Date(Date.now()+7000)}}]}))")
-            allow(); sleep(6)
-            if mode == "closed" { app.terminate() }
-            if mode == "background" { XCUIDevice.shared.press(.home) }
-            let banner = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
-            guard banner.waitForExistence(timeout: 15) else { print("RESULT \(title): no banner"); shot("\(mode)-\(slot)-nobanner"); continue }
-            if slot == 1 { shot("\(mode)-\(slot)-banner") }
-            banner.tap()
-            let up = app.wait(for: .runningForeground, timeout: 15)
-            sleep(mode == "closed" ? 7 : 4)
-            print("RESULT \(title): tapped, app in front \(up)"); shot("\(mode)-\(slot)")
-        }
+        app.launchArguments = []; app.launch(); sleep(8); shot("01-start")
+        let name = web.textFields.firstMatch
+        print("RESULT name field \(name.waitForExistence(timeout: 10))"); name.tap(); sleep(2); shot("02-keyboard")
+        name.typeText("Anna"); sleep(1)
+        press("Save"); sleep(2); shot("03-size"); print("RESULT keyboard closed \(!app.keyboards.firstMatch.exists)")
+        print("RESULT asked too early \(home.alerts.firstMatch.exists)")
+        press("Kubwa zaidi"); sleep(1); shot("04-size-largest")
+        press("Endelea")
+        let ok = home.alerts.buttons["Allow"]; print("RESULT permission after size \(ok.waitForExistence(timeout: 10))"); shot("05-permission"); if ok.exists { ok.tap() }
+        usleep(1200000); shot("06-welcome")
+        print("RESULT guide \(web.buttons["Ruka"].waitForExistence(timeout: 15))"); sleep(1); shot("07-guide1")
+        for n in 2...4 { press("Endelea"); sleep(1); shot("08-guide\(n)") }
+        press("Sawa"); sleep(1); shot("09-home")
+        app.terminate(); app.launch(); sleep(6); shot("10-second-start")
+        print("RESULT no guide again \(!web.buttons["Ruka"].exists)")
+        open("const L=Capacitor.Plugins.LocalNotifications;L.schedule({notifications:[{id:1e6+Math.floor(Date.now()/864e5),title:'TAP',body:'test',schedule:{at:new Date(Date.now()+7000)}}]})"); sleep(7); app.terminate()
+        let banner = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'TAP'")).firstMatch
+        if banner.waitForExistence(timeout: 15) { banner.tap(); sleep(7) } else { print("RESULT no banner") }
+        shot("11-reminder")
     }
 }
