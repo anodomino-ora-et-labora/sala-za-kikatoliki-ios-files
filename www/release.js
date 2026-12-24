@@ -26,7 +26,7 @@ window.RELEASE = {
     },
     {
       "en": "Is the text too small? Open the settings at the top right and make it larger.",
-      "sw": "Je Maandishi ni madogo? Fungua mipangilio upande wa juu kulia uyaongeze ukubwa."
+      "sw": "Je, maandishi ni madogo? Fungua mipangilio upande wa juu kulia uyaongeze ukubwa."
     }
   ]
 };
