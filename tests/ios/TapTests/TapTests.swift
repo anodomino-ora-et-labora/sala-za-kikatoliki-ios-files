@@ -91,6 +91,31 @@ final class TapTests: XCTestCase {
         quietStart()
     }
 
+    // Taps and pinches on a novena: the page keeps its size, the menu stays in reach, and it scrolls
+    func testNoZoom() {
+        person("")
+        open("localStorage['releaseNotesVersion'+RELEASE.version.replace(/\\./g,'_')+'Seen']='true';document.getElementById('releaseNotesModal').classList.remove('show');showCategory('Saints');Novenas.open('10')")
+        let day = web.buttons.matching(NSPredicate(format: "label CONTAINS 'Siku ya 1'")).firstMatch
+        let tab = web.buttons["Rozari"].firstMatch
+        check(day.waitForExistence(timeout: 10) && tab.isHittable, "the novena opens")
+        let before = tab.frame
+        func same(_ what: String) {
+            sleep(1)
+            let now = tab.frame
+            check(abs(now.width - before.width) < 1 && abs(now.minX - before.minX) < 1 && tab.isHittable, "no zoom after \(what)")
+        }
+        let empty = web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
+        day.doubleTap(); same("two taps on a day")
+        day.tap(withNumberOfTaps: 3, numberOfTouches: 1); same("three taps on a day")
+        empty.doubleTap(); same("two taps on the page")
+        empty.tap(); empty.tap(); empty.tap(); same("three taps on the page")
+        web.pinch(withScale: 2.5, velocity: 2); same("two fingers"); shot("novena after taps")
+        let place = day.frame.minY
+        web.swipeUp(); sleep(1)
+        check(abs(day.frame.minY - place) > 20, "the page still scrolls"); shot("novena scrolled")
+        press("Rozari")
+    }
+
     func testReminders() {
         person("")
         open("localStorage['releaseNotesVersion'+RELEASE.version.replace(/\\./g,'_')+'Seen']='true'")
