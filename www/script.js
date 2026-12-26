@@ -2286,8 +2286,7 @@ function saintReminder(date, language) {
   return { title: title[sw ? 0 : 1] + " 🕊️", body: sw ? day.name_sw : day.name_en };
 }
 
-async function scheduleDailyPrayerNotifications(options) {
-  const opts = options || {};
+async function scheduleDailyPrayerNotifications() {
   const LocalNotifications = getLocalNotifications();
   if (!LocalNotifications) {
     console.log("LocalNotifications plugin not found on Capacitor.Plugins");
@@ -2341,11 +2340,7 @@ async function scheduleDailyPrayerNotifications(options) {
       });
     }
 
-    // A backlog the OS deferred during Doze / App Standby re-appears as a pile of
-    // "missed" reminders the moment the app is opened - collapse it into one summary.
-    if (opts.collapse !== false) {
-      await collapseDeferredPrayerBurst(LocalNotifications, language);
-    }
+    await clearOldReminders(LocalNotifications);
 
     localStorage.setItem('prayerScheduleSyncedAt', String(Date.now()));
     localStorage.setItem('prayerScheduleLanguage', language);
@@ -2420,35 +2415,19 @@ async function pruneStalePrayerNotifications(LocalNotifications) {
   }
 }
 
-// When Doze / App Standby has deferred a batch, the user meets several "missed"
-// reminders at once on open. Replace that pile with a single summary notification.
-async function collapseDeferredPrayerBurst(LocalNotifications, language) {
+// Reminders of earlier days that were never tapped are taken out of the phone's list when the
+// app opens, without a new message. Today's stay, so they can still open their prayer.
+// Older versions wrote "5 missed reminders" (PRAYER_SUMMARY_ID); one left over goes too.
+async function clearOldReminders(LocalNotifications) {
   try {
     const { notifications } = await LocalNotifications.getDeliveredNotifications();
-    if (!notifications || notifications.length === 0) return;
-    const mine = notifications.filter((n) =>
-      n.id !== PRAYER_SUMMARY_ID &&
-      !n.groupSummary &&
-      (isPrayerNotificationId(n.id) || LEGACY_PRAYER_IDS.indexOf(n.id) !== -1)
-    );
-    if (mine.length < 3) return;
-    const titles = mine.map((n) => n.title).filter(Boolean);
-    await LocalNotifications.removeDeliveredNotifications({ notifications: mine.map((n) => ({ id: n.id })) });
-    await LocalNotifications.schedule({
-      notifications: [
-        {
-          id: PRAYER_SUMMARY_ID,
-          title: language === 'sw' ? `Sala ${titles.length} zilizopita` : `${titles.length} missed reminders`,
-          body: titles.join(' • '),
-          largeBody: titles.join('\n'),
-          channelId: PRAYER_CHANNEL_ID,
-          smallIcon: 'notification_icon',
-          largeIcon: 'ic_launcher_foreground'
-        }
-      ]
-    });
+    const today = prayerDayNumber(new Date());
+    const old = (notifications || []).filter((n) => LEGACY_PRAYER_IDS.indexOf(n.id) !== -1 ||
+      n.id === PRAYER_SUMMARY_ID || (isPrayerNotificationId(n.id) && n.id % PRAYER_ID_BASE < today));
+    if (old.length === 0) return;
+    await LocalNotifications.removeDeliveredNotifications({ notifications: old.map((n) => ({ id: n.id })) });
   } catch (error) {
-    console.warn("Could not collapse the deferred prayer burst:", error);
+    console.warn("Could not clear the old reminders:", error);
   }
 }
 
@@ -2473,7 +2452,7 @@ async function initNotifications(options) {
     // Baseline for the resume handler, which re-arms when the permission is granted
     // from system settings while the app is in the background.
     localStorage.setItem('prayerExactAlarmState', await getExactAlarmState());
-    return await scheduleDailyPrayerNotifications(options);
+    return await scheduleDailyPrayerNotifications();
   } finally {
     prayerNotificationsBusy = false;
   }
