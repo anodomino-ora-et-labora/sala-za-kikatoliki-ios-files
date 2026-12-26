@@ -116,6 +116,17 @@ final class TapTests: XCTestCase {
         press("Rozari")
     }
 
+    // Three reminders of yesterday and one of today come while the app is closed. When it opens,
+    // yesterday's leave the phone's list, today's stays, and no message about them is written.
+    func testOldReminders() {
+        person("")
+        open("const day=Math.floor(Date.now()/864e5);Capacitor.Plugins.LocalNotifications.schedule({notifications:[[1,1],[2,1],[3,1],[4,0]].map(([slot,ago])=>({id:slot*1e6+day-ago,title:'OLD '+slot,body:'test',schedule:{at:new Date(Date.now()+8000)}}))})")
+        app.terminate(); sleep(12); start()
+        open("Capacitor.Plugins.LocalNotifications.getDeliveredNotifications().then(r=>{document.body.textContent='LIST '+r.notifications.map(n=>n.title).sort().join(',')+' END'})")
+        sleep(2)
+        check(text("LIST OLD 4 END").exists, "only today's reminder is left"); shot("old reminders")
+    }
+
     func testReminders() {
         person("")
         open("localStorage['releaseNotesVersion'+RELEASE.version.replace(/\\./g,'_')+'Seen']='true'")
