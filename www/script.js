@@ -2049,6 +2049,9 @@ function updateLiturgicalDisplay() {
 const PRAYER_CHANNEL_ID = 'prayer_reminders_v2';
 // Group key: keeps the reminders in a single stack instead of a long list.
 const PRAYER_GROUP = 'prayer_reminders';
+// An iPhone vibrates only when a reminder has a sound. This file, in the iPhone project, is
+// silent, so the phone vibrates once and plays nothing. Android vibrates by the channel.
+const REMINDER_SOUND = IS_IOS ? { sound: 'vibrate.wav' } : {};
 // Notification ids are <slot> * PRAYER_ID_BASE + <days since epoch>, so slots 1..5 are
 // the daily reminders and slot 6 is the saint/feast of the day.
 const PRAYER_ID_BASE = 1000000;
@@ -2143,7 +2146,8 @@ function prayerNotificationPayload(slot, date, title, body) {
     group: PRAYER_GROUP,
     schedule: { at: date, allowWhileIdle: true },
     smallIcon: 'notification_icon',
-    largeIcon: 'ic_launcher_foreground'
+    largeIcon: 'ic_launcher_foreground',
+    ...REMINDER_SOUND
   };
   return payload;
 }
@@ -2855,7 +2859,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             channelId: PRAYER_CHANNEL_ID,
             schedule: { at: now, allowWhileIdle: true },
             smallIcon: 'notification_icon',
-            largeIcon: 'ic_launcher_foreground'
+            largeIcon: 'ic_launcher_foreground',
+            ...REMINDER_SOUND
           }
         ]
       });

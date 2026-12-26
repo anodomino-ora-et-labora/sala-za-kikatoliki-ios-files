@@ -48,5 +48,7 @@ In `ios/App/App.xcodeproj/project.pbxproj` change `MARKETING_VERSION` (for examp
 ## What is different from Android
 
 - `ios/App/App/VerseImagePlugin.swift` shares and saves the verse picture.
+- `ios/App/App/vibrate.wav` is silent on purpose. An iPhone vibrates for a reminder only when it has a
+  sound, so do not remove it: without the file the iPhone plays its usual tone.
 - `IS_IOS` in `www/script.js`: 10 days of reminders instead of 14, because an iPhone keeps
   at most 64 waiting, and the name screen is lifted above the keyboard.
