@@ -44,7 +44,7 @@
       drOpenRequested = true;
       return;
     }
-    drOpenFromNotification();
+    drOpen();
   });
 
   /* ── 3. DATE HELPERS (local copies so they never conflict) ────────── */
@@ -499,6 +499,12 @@
       return;
     }
 
+    if (arr.length > 1) {
+      html += '<div class="dr-jump">' + arr.map(function (r, i) {
+        return '<button type="button" class="verse-theme" data-reading="' + i + '">' + escHtml(r.label || "") + "</button>";
+      }).join("") + "</div>";
+    }
+
     arr.forEach(function (r) {
       html +=
         '<div class="dr-reading-block">' +
@@ -589,54 +595,36 @@
     }
   }
 
-  /* ── 14. TOGGLE ───────────────────────────────────────────────────── */
-  function drToggle() {
-    const section = document.getElementById("daily-readings-section");
-    const panel   = document.getElementById("drPanel");
-    const btn     = document.getElementById("drToggleBtn");
-    if (!section || !panel) return;
-
-    drIsOpen = !drIsOpen;
-    section.classList.toggle("dr-open", drIsOpen);
-    panel.setAttribute("aria-hidden",   String(!drIsOpen));
-    btn.setAttribute("aria-expanded",   String(drIsOpen));
-
-    // Lazy-load on first open
-    if (drIsOpen && !document.querySelector(".dr-reading-block")) {
-      return drUpdate(drCurrentDate);
-    }
-  }
-
-  async function drOpenFromNotification() {
+  /* ── 14. OPEN THE READINGS PAGE ───────────────────────────────────── */
+  // Called each time the Readings page is shown: from the menu or a reminder
+  function drOpen() {
     const today = new Date();
-    const dateChanged = drCurrentDate.getFullYear() !== today.getFullYear()
-      || drCurrentDate.getMonth() !== today.getMonth()
-      || drCurrentDate.getDate() !== today.getDate();
+    const dateChanged = drDateKey(drCurrentDate) !== drDateKey(today);
     drCurrentDate = today;
 
-    const section = document.getElementById("daily-readings-section");
-    let loading;
-    if (!drIsOpen) {
-      if (dateChanged) document.getElementById("drReadingsContainer").innerHTML = "";
-      loading = drToggle();
-    } else if (dateChanged || !document.querySelector(".dr-reading-block")) {
-      loading = drUpdate(drCurrentDate);
+    const first = !drIsOpen;
+    drIsOpen = true;
+    document.getElementById("daily-readings-section").classList.add("dr-open");
+
+    if (dateChanged) document.getElementById("drReadingsContainer").innerHTML = "";
+    if (first || dateChanged || !document.querySelector(".dr-reading-block")) {
+      drUpdate(drCurrentDate);
     }
-    showAtTop(section);   // in script.js
-    const place = scrollY;
-    await loading;   // the page is long enough only once the readings are in
-    if (Math.abs(scrollY - place) < 5) showAtTop(section);
   }
 
   /* ── 15. INIT ─────────────────────────────────────────────────────── */
   function initDailyReadings() {
-    const toggleBtn = document.getElementById("drToggleBtn");
-    if (!toggleBtn) return;
+    const container = document.getElementById("drReadingsContainer");
+    if (!container) return;
 
     const { sunday, weekday } = drGetCycles(drCurrentDate);
     drSetMeta(drCurrentDate, drCurrentDate.getDay() === 0 ? sunday : weekday);
 
-    toggleBtn.addEventListener("click",   drToggle);
+    // "Somo la 1", "Injili" ... jump to that reading
+    container.addEventListener("click", function (event) {
+      const button = event.target.closest("[data-reading]");
+      if (button) showAtTop(container.querySelectorAll(".dr-reading-block")[button.dataset.reading]);
+    });
     document.querySelectorAll(".dr-set").forEach(function (btn) {
       btn.addEventListener("click", function () {
         drSet = btn.dataset.set;
@@ -689,7 +677,7 @@
     drInitialized = true;
     if (drOpenRequested) {
       drOpenRequested = false;
-      drOpenFromNotification();
+      drOpen();
     }
   }
 

@@ -5,13 +5,13 @@
   const PAGES = [
     { sw: "Menyu iko chini", en: "The menu is at the bottom",
       list: [
-        [NAV("Basic Prayers"), "Muhimu", "sala za kila siku", "Basic", "everyday prayers"],
-        [NAV("Special prayers"), "Maalumu", "Njia ya Msalaba na sala nyingine", "Special", "Way of the Cross and other prayers"],
+        [NAV("readings"), "Masomo", "masomo ya Misa", "Readings", "Mass readings"],
+        [NAV("Basic Prayers"), "Sala", "sala muhimu na maalumu", "Prayers", "basic and special prayers"],
         [NAV("Saints"), "Watakatifu", "sala na novena", "Saints", "prayers and novenas"],
         [NAV("Rosary"), "Rozari", "rozari na litania", "Rosary", "rosary and litanies"]] },
-    { icon: "#drToggleBtn svg", sw: "Masomo ya Misa", en: "Mass readings",
-      text: ["Kwenye ukurasa wa Nyumbani, gusa Masomo ya Misa ya Leo. Ndani yake kuna vitufe vya Jana na Kesho.",
-             "On the Home page, tap Daily Mass Readings. Inside there are buttons for Yesterday and Tomorrow."] },
+    { icon: NAV("readings"), sw: "Masomo ya Misa", en: "Mass readings",
+      text: ["Gusa Masomo kwenye menyu iliyo chini. Vitufe vya juu vinakupeleka kwenye somo unalotaka, na vya chini ni Jana na Kesho.",
+             "Tap Readings in the menu at the bottom. The buttons at the top take you to a reading, and those at the bottom are Yesterday and Tomorrow."] },
     { icon: "#shareVerse svg", sw: "Mstari wa leo", en: "Verse of the day",
       text: ["Bonyeza mstari na ushikilie ili kuushiriki kama picha, au gusa alama hii. Gusa jina la siku lililo juu ya mstari kusoma habari zake.",
              "Press the verse and hold it to share it as a picture, or tap this sign. Tap the name of the day above the verse to read about it."] },

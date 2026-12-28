@@ -185,8 +185,8 @@
 
   <nav class="categories main-nav" aria-label="Menyu / Menu">
     <button class="category" type="button" data-category-id="home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span data-en="Home" data-sw="Nyumbani">Nyumbani</span></button>
-    <button class="category" type="button" data-category-id="Basic Prayers"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.500-5-2-8-1.500v13.500c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6zM12 6v13.500"/></svg><span data-en="Basic" data-sw="Muhimu">Muhimu</span></button>
-    <button class="category" type="button" data-category-id="Special prayers"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2 2.500 2.500 3.500 2.500 4.500a2.500 2.500 0 0 1-5 0C9.500 6.500 10 5.500 12 3zM9 12h6v9H9zM6 21h12"/></svg><span data-en="Special" data-sw="Maalumu">Maalumu</span></button>
+    <button class="category" type="button" data-category-id="readings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.500-5-2-8-1.500v13.500c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6zM12 6v13.500"/></svg><span data-en="Readings" data-sw="Masomo">Masomo</span></button>
+    <button class="category" type="button" data-category-id="Basic Prayers"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11.500 7v10M8.500 10h6"/></svg><span data-en="Prayers" data-sw="Sala">Sala</span></button>
     <button class="category" type="button" data-category-id="Saints"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="6"/><circle cx="12" cy="9" r="2.500"/><path d="M5 21.500c.5-3.500 3-5 7-5s6.500 1.500 7 5"/></svg><span data-en="Saints" data-sw="Watakatifu">Watakatifu</span></button>
     <button class="category" type="button" data-category-id="Rosary"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="5.500" stroke-dasharray="0.100 3.400" stroke-width="2.800"/><path d="M12 15v7M9.700 17.500h4.600"/></svg><span data-en="Rosary" data-sw="Rozari">Rozari</span></button>
   </nav>
@@ -229,17 +229,19 @@
         </div>
       </section>
 
+    </section>
+
+    <section id="readings" class="section">
       <section id="daily-readings-section" class="dr-section">
-        <button class="dr-header" id="drToggleBtn" type="button" aria-expanded="false" aria-controls="drPanel">
+        <div class="dr-header" id="drHeader">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.500-5-2-8-1.500v13.500c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6zM12 6v13.500"/></svg>
           <span class="dr-heading">
             <span class="dr-title" data-en="Daily Mass Readings" data-sw="Masomo ya Misa ya Leo">Masomo ya Misa ya Leo</span>
             <span id="drDateDisplay" class="dr-date"></span>
           </span>
-          <span class="dr-chevron" aria-hidden="true"></span>
-        </button>
+        </div>
 
-        <div class="dr-panel verse-panel" id="drPanel" aria-hidden="true">
+        <div class="dr-panel verse-panel" id="drPanel">
           <div class="dr-meta" id="drMeta">
             <span id="drFeastName" class="dr-feast"></span>
             <span id="drCycleInfo" class="dr-cycle"></span>
@@ -261,11 +263,13 @@
           </div>
         </div>
       </section>
-
     </section>
 
     <section id="Basic Prayers" class="section">
-      <h2 class="section-title" data-en="Basic Prayers" data-sw="Sala Muhimu">Sala Muhimu</h2>
+      <div class="prayers-switch">
+        <button type="button" class="prayers-tab active" data-prayers="Basic Prayers" aria-pressed="true" data-en="Basic Prayers" data-sw="Sala Muhimu">Sala Muhimu</button>
+        <button type="button" class="prayers-tab" data-prayers="Special prayers" aria-pressed="false" data-en="Special Prayers" data-sw="Sala Maalumu">Sala Maalumu</button>
+      </div>
       <article class="prayer">
 
         <h4 data-en="† In the Name of the Father and of the Son and of the Holy Spirit. Amen."
@@ -1107,7 +1111,10 @@ Kama alivyowaambia baba zetu, Ibrahimu na uzao wake hata milele.</p>
     </section>
 
     <section id="Special prayers" class="section">
-      <h2 class="section-title" data-en="Special Prayers" data-sw="Sala Maalumu">Sala Maalumu</h2>
+      <div class="prayers-switch">
+        <button type="button" class="prayers-tab" data-prayers="Basic Prayers" aria-pressed="false" data-en="Basic Prayers" data-sw="Sala Muhimu">Sala Muhimu</button>
+        <button type="button" class="prayers-tab active" data-prayers="Special prayers" aria-pressed="true" data-en="Special Prayers" data-sw="Sala Maalumu">Sala Maalumu</button>
+      </div>
 
       <article class="prayer">
 

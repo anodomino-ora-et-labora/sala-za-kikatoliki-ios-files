@@ -67,7 +67,7 @@ final class TapTests: XCTestCase {
         }
         check(guide.waitForExistence(timeout: 20), "a new person gets the guide"); shot("new guide 1")
         readGuide(contacts: true, "new")
-        for tab in ["Muhimu", "Maalumu", "Watakatifu", "Rozari", "Nyumbani"] { press(tab); shot("menu \(tab)") }
+        for tab in ["Masomo", "Sala", "Watakatifu", "Rozari", "Nyumbani"] { press(tab); shot("menu \(tab)") }
         quietStart()
     }
 

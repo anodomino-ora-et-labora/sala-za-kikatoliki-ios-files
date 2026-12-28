@@ -94,16 +94,12 @@ header :focus-visible { outline-color: currentColor; }
 /* ---------- 5 Bottom menu ----------
    Sized in px so the text-size setting cannot push labels out.     */
 .main-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 110; display: flex; justify-content: center; padding-bottom: var(--safe-bottom); background: var(--bg); border-top: 1px solid var(--line); }
-.main-nav .category { flex: 1 1 0; min-width: 0; max-width: 9rem; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-size: min(max(14px, 0.9rem), 4vw); line-height: 1; color: var(--muted); }
+.main-nav .category { flex: 1 1 auto; min-width: 0; max-width: 9rem; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-size: min(max(14px, 0.9rem), 4vw); line-height: 1; color: var(--muted); }
 /* iPhone: the home bar needs less room than its safe area. Android's buttons need all of it. */
 @supports (-webkit-touch-callout: none) {
   .main-nav { padding-bottom: calc(var(--safe-bottom) - 16px); padding-bottom: max(0px, calc(var(--safe-bottom) - 16px)); }
 }
 /* Room by the length of the Swahili words, so they can be large */
-.main-nav [data-category-id="home"] { flex-grow: 1.1; }
-.main-nav [data-category-id="Basic Prayers"] { flex-grow: 0.95; }
-.main-nav [data-category-id="Saints"] { flex-grow: 1.2; }
-.main-nav [data-category-id="Rosary"] { flex-grow: 0.75; }
 .main-nav .ico { width: 44px; height: 28px; padding: 2px 0; border-radius: 14px; }
 .main-nav .category.active { color: var(--ink); font-weight: 700; }
 .main-nav .category.active .ico { background: var(--active); color: var(--on-active); }
@@ -166,7 +162,7 @@ body.Christmas-light #lit-feast, body.Christmas-dark #lit-feast { color: #ffe45c
 .prayer.open > .prayer-button { position: sticky; top: calc(48px + 1.25rem + var(--safe-top)); z-index: 5; padding: 0.6rem 1rem; background: var(--tint); border-radius: 16px; font-weight: 700; color: var(--accent); }
 
 .toggle-icon { flex: none; width: 24px; height: 24px; display: grid; place-items: center; font-size: 0; color: var(--muted); transition: transform 0.2s; }
-.toggle-icon::before, .dr-chevron::before { content: ""; width: 9px; height: 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.toggle-icon::before { content: ""; width: 9px; height: 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .novena-nav .toggle-icon::before { transform: rotate(-45deg); }
 
 .content { display: none; }
@@ -183,25 +179,32 @@ body.Christmas-light #lit-feast, body.Christmas-dark #lit-feast { color: #ffe45c
 
 /* Basic Prayers: two to a row, so the whole list is close to one screen */
 [id="Basic Prayers"].active { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); grid-auto-flow: row dense; gap: 0.6rem; }
-[id="Basic Prayers"] .section-title, [id="Basic Prayers"] .prayer.open, [id="Basic Prayers"] .section-title + .prayer { grid-column: 1 / -1; margin-bottom: 0; }
+[id="Basic Prayers"] .prayers-switch, [id="Basic Prayers"] .prayer.open, [id="Basic Prayers"] .prayers-switch + .prayer { grid-column: 1 / -1; margin-bottom: 0; }
 [id="Basic Prayers"] .prayer { border: 0; }
-[id="Basic Prayers"] .section-title + .prayer > h4 { padding-bottom: 0.3rem; }
+[id="Basic Prayers"] .prayers-switch + .prayer > h4 { padding-bottom: 0.3rem; }
 [id="Basic Prayers"] .prayer.open { margin: 0; }
 [id="Basic Prayers"] .prayer:not(.open) .prayer-button { height: 100%; padding: 0.7rem 0.9rem; background: var(--tint); border-radius: 12px; font-size: 1rem; }
 [id="Basic Prayers"] .prayer:not(.open) .toggle-icon { display: none; }
 
 /* ---------- 8 Readings ---------- */
-.dr-section { margin-top: 1.5rem; }
+.dr-section { margin-top: 0.75rem; }
 .dr-header { width: 100%; min-height: 72px; padding: 0.75rem 1rem; display: flex; align-items: center; gap: 0.9rem; text-align: left; background: var(--tint); border-radius: 16px; }
 .dr-header .ico { color: var(--accent); width: 28px; height: 28px; }
 .dr-heading { flex: 1; min-width: 0; }
 .dr-title { display: block; font-size: 1.1rem; font-weight: 700; line-height: 1.3; }
 .dr-date { color: var(--muted); font-size: 0.9rem; }
-.dr-chevron { flex: none; width: 24px; height: 24px; display: grid; place-items: center; transition: transform 0.2s; }
-.dr-open .dr-chevron { transform: rotate(180deg); }
 .dr-panel { display: none; }
 .dr-open .dr-panel { display: block; padding: 1rem 0 0; }
-.dr-open .dr-header { position: sticky; top: calc(48px + 1.25rem + var(--safe-top)); z-index: 5; }
+/* A small title, so that the buttons to each reading are seen at once */
+#readings .dr-header { min-height: 0; padding: 0.4rem 0.75rem; }
+#readings .dr-header .ico { display: none; }
+#readings .dr-title { font-size: 1.05rem; font-size: min(1.05rem, 5.5vw); }
+#readings .dr-date { font-size: 0.85rem; font-size: min(0.85rem, 4.2vw); }
+#readings .dr-meta { margin-bottom: 0.5rem; font-size: 0.85rem; font-size: min(0.85rem, 4.2vw); }
+.dr-jump button { font-size: 0.95rem; font-size: min(0.95rem, 5.5vw); }
+.dr-jump { display: flex; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.dr-jump button { margin: 0 0.5rem 0.5rem 0; }
+.dr-jump button::first-letter { text-transform: uppercase; }
 .dr-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-bottom: 1rem; color: var(--muted); font-size: 0.95rem; }
 .dr-sets { display: flex; margin-bottom: 1.25rem; padding: 4px; background: var(--tint); border-radius: 26px; }
 .dr-sets[hidden] { display: none; }
@@ -221,9 +224,10 @@ body.Christmas-light #lit-feast, body.Christmas-dark #lit-feast { color: #ffe45c
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- 9 Novenas and Rosary ---------- */
-.saints-categories, .rosary-categories { display: flex; margin-bottom: 1.25rem; padding: 4px; background: var(--tint); border-radius: 26px; }
-.saints-categories .category, .rosary-categories .category { flex: 1 1 0; min-height: 44px; padding: 0.4rem 0.5rem; border-radius: 22px; font-size: 0.95rem; line-height: 1.2; }
-.saints-categories .category.active, .rosary-categories .category.active { background: var(--strong); color: var(--on-strong); font-weight: 700; }
+.saints-categories, .rosary-categories, .prayers-switch { display: flex; margin-bottom: 1.25rem; padding: 4px; background: var(--tint); border-radius: 26px; }
+.saints-categories .category, .rosary-categories .category, .prayers-tab { flex: 1 1 0; min-height: 44px; padding: 0.4rem 0.5rem; border-radius: 22px; font-size: 0.95rem; line-height: 1.2; }
+.saints-categories .category.active, .rosary-categories .category.active, .prayers-tab.active { background: var(--strong); color: var(--on-strong); font-weight: 700; }
+.prayers-switch .prayers-tab { min-width: 0; font-size: 0.95rem; font-size: min(0.95rem, 5.5vw); }
 
 .novena-detail-head { margin: 0.5rem 0 1rem; }
 #novenaDetailTitle { margin-top: 1rem; font-size: 1.5rem; }

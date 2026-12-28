@@ -1688,7 +1688,9 @@ function showCategory(categoryId) {
   const targetSection = document.getElementById(categoryId);
   if (targetSection) {
     targetSection.classList.add('active');
-    const activeButton = document.querySelector(`.category[data-category-id="${categoryId}"]`);
+    // Muhimu and Maalumu share one place in the menu, "Sala"
+    const menuId = categoryId === 'Special prayers' ? 'Basic Prayers' : categoryId;
+    const activeButton = document.querySelector(`.category[data-category-id="${menuId}"]`);
     if (activeButton) activeButton.classList.add('active');
 
     if (categoryId === 'Rosary') {
@@ -1709,6 +1711,7 @@ function showCategory(categoryId) {
       }
     }
     window.scrollTo(0, 0);
+    if (categoryId === 'readings') window.dispatchEvent(new Event("open-daily-readings"));
     if (targetSection.classList.contains('sub-section')) {
       targetSection.closest('.section').classList.add('active');
       const parentCategory = targetSection.closest('.section').id;
@@ -2176,8 +2179,7 @@ function openReminder(id) {
 
   const slot = Math.floor(id / PRAYER_ID_BASE);
   if (slot === READINGS_SLOT) {
-    showCategory("home");
-    window.dispatchEvent(new Event("open-daily-readings"));
+    showCategory("readings");
   } else if (slot === SAINT_SLOT) {
     showCategory("home");
     openFeastOf(prayerTriggerFromId(id));
@@ -2876,6 +2878,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   document.getElementById('prayer-content').addEventListener('click', (event) => {
+    const tab = event.target.closest('.prayers-tab');
+    if (tab) showCategory(tab.dataset.prayers);
+
     const btn = event.target.closest('.prayer-button');
     if (btn) {
       if (btn.id === 'rosary-mysteries-toggle') toggleMysteries();
